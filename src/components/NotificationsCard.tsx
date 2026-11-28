@@ -13,6 +13,7 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
   const [st, setSt] = useState<PushState | null>(null)
   const [prefs, setPrefs] = useState<PushPrefs | null>(null)
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
 
   const refresh = useCallback(async () => {
     const s = await pushState()
@@ -41,6 +42,9 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
   }
 
   return (
+    <div className="space-y-3 text-center">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="avisos" title="avisos" className="text-lg leading-none opacity-50 hover:opacity-100">🔔</button>
+      {open && (
     <div className="card space-y-3 p-4 text-left">
       <p className="font-display text-xl">avisos 🔔</p>
       {st === 'unsupported' && <p className="text-sm text-cream/80">Este navegador não consegue receber avisos. Tente pelo Chrome, Edge, Firefox ou Safari atualizado.</p>}
@@ -70,6 +74,8 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
             <button className="font-bold text-cream/70 underline" onClick={turnOff} disabled={busy}>desligar neste aparelho</button>
           </div>
         </>
+      )}
+    </div>
       )}
     </div>
   )
