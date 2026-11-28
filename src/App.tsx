@@ -15,10 +15,13 @@ import type { IconName } from './components/Icons'
 import { ErrorBanner, ErrorBoundary } from './components/ErrorBoundary'
 import { Logo } from './components/Logo'
 import { ShareSheet } from './components/ShareSheet'
+import { AdSlot } from './components/AdSlot'
 import { MimosProvider, useMimos } from './lib/mimosContext'
 import { syncClock } from './lib/clock'
 import { phaseOf } from './lib/phase'
 import { claimReferral } from './lib/mimos'
+import { syncPush } from './lib/push'
+import { PushNudge } from './components/PushNudge'
 import { Shop } from './screens/Shop'
 import { Achievements } from './screens/Achievements'
 import { Home } from './screens/Home'
@@ -112,6 +115,8 @@ function AppRoutes() {
   }, [loadMine])
 
   useEffect(() => { syncClock() }, [])
+  // Se o aparelho já liberou avisos, mantém a inscrição ligada à conta que está logada.
+  useEffect(() => { if (session && username) syncPush() }, [session, username])
   // Indicação: o link /entrar?ref=usuario (ou a visita a uma árvore) guarda o código; vale ao escolher o username, antes de criar a árvore.
   useEffect(() => {
     if (!session || !username) return
@@ -221,8 +226,10 @@ function AppRoutes() {
         </header>
       )}
       <main className={bare ? 'relative z-10' : 'relative z-10 mx-auto max-w-5xl px-4 pb-6 pt-2'}>
+        {!bare && session && me && mine && <PushNudge onNotify={flash} />}
         <ErrorBoundary key={pathname}>{content}</ErrorBoundary>
       </main>
+      {!bare && pathname !== '/perfil' && <AdSlot />}
       <footer className="relative z-0 px-4 pb-28 pt-2 text-center text-[11px] text-cream/35">
         <a href={`mailto:${CONTACT_EMAIL}`} className="transition hover:text-cream/70">{CONTACT_EMAIL}</a>
       </footer>

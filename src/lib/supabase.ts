@@ -12,4 +12,7 @@ export const configStatus = { url: !url ? 'ausente' : validUrl(url) ? 'ok' : 'in
 export const configured = validUrl(url) && key.length > 20
 // A chave "anon"/"publishable" é pública por design: quem protege os dados são as políticas RLS do banco.
 // NUNCA coloque a chave "service_role"/"secret" aqui.
-export const supabase = createClient(configured ? url : 'http://localhost:54321', configured ? key : 'sem-chave')
+// Sessão: guardada no aparelho (localStorage) e renovada sozinha. Estas opções já são o padrão do supabase-js; ficam explícitas para não mudarem sem querer.
+export const supabase = createClient(configured ? url : 'http://localhost:54321', configured ? key : 'sem-chave', {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+})

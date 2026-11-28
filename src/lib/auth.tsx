@@ -23,6 +23,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileReady, setProfileReady] = useState(false)
   const uid = session?.user.id
 
+  // Pede ao navegador para não apagar os dados do site quando faltar espaço (o login fica em localStorage). Sem barulho: não abre nenhuma janela.
+  useEffect(() => { if (uid) navigator.storage?.persist?.().catch(() => undefined) }, [uid])
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setChecked(true) }).catch(() => setChecked(true))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); setChecked(true) })

@@ -10,6 +10,7 @@ import { AvatarPicker, resolveAvatar } from '../components/AvatarPicker'
 import type { AvatarChoice } from '../components/AvatarPicker'
 import { parseMusic } from '../lib/music'
 import { FollowStats } from '../components/FollowStats'
+import { NotificationsCard } from '../components/NotificationsCard'
 import { MusicPlayer } from '../components/MusicPlayer'
 import { ProfileFx } from '../components/ProfileFx'
 import { AchievementsStrip } from '../components/AchievementsStrip'
@@ -58,6 +59,7 @@ export function ProfileScreen({ me, tree, canShare = true, onShare, onSaved, onL
         <div className="card p-3"><b className="block font-display text-2xl text-gold">{n('frente')}/{SIDE_CAP}</b>na frente</div>
         <div className="card p-3"><b className="block font-display text-2xl text-gold">{n('verso')}/{SIDE_CAP}</b>no verso</div>
       </div>
+      <NotificationsCard onNotify={onNotify} />
       <div className="flex flex-col items-center gap-2">
         <button onClick={() => setBlocked(true)} className="font-bold text-cream/70 underline">Usuários bloqueados</button>
         <button onClick={onLogout} className="font-bold text-cream/70 underline">Sair da conta</button>
