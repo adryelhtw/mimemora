@@ -37,6 +37,7 @@ import { Events } from './screens/Events'
 import { ProfileScreen } from './screens/Profile'
 import { PublicTree } from './screens/PublicTree'
 import { setCurrentEvent } from './lib/currentEvent'
+import { reportAppOpen } from './lib/install'
 
 const TABS: [string, IconName, string][] = [['/', 'tree', 'Árvore'], ['/enfeitar', 'gift', 'Enfeitar'], ['/memorias', 'heart', 'Memórias'], ['/eventos', 'cal', 'Eventos'], ['/perfil', 'user', 'Perfil']]
 // Evento aberto: tudo. A partir de 25/12 não há mais o que enfeitar. Depois de 01/01 o evento acabou: início, memórias, eventos e perfil.
@@ -126,7 +127,7 @@ function AppRoutes() {
 
   useEffect(() => { syncClock() }, [])
   // Se o aparelho já liberou avisos, mantém a inscrição ligada à conta que está logada.
-  useEffect(() => { if (session && username) syncPush() }, [session, username])
+  useEffect(() => { if (session && username) { syncPush(); reportAppOpen(true) } }, [session, username])
   // Indicação: o link /entrar?ref=usuario (ou a visita a uma árvore) guarda o código; vale ao escolher o username, antes de criar a árvore.
   useEffect(() => {
     if (!session || !username) return
