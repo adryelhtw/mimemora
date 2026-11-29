@@ -14,9 +14,7 @@ import { NotificationsCard } from '../components/NotificationsCard'
 import { MusicPlayer } from '../components/MusicPlayer'
 import { ProfileFx } from '../components/ProfileFx'
 import { AchievementsStrip } from '../components/AchievementsStrip'
-import { fetchAchievements, fetchCosmetics, setFeaturedAchievements } from '../lib/mimos'
-import type { AchievementRow } from '../lib/mimos'
-import { Medal } from '../components/Medal'
+import { fetchCosmetics } from '../lib/mimos'
 import { FAV_DATES, favLabel } from '../lib/dates'
 
 type Props = { me: P; tree: TreeData; canShare?: boolean; onShare: () => void; onSaved: () => Promise<void>; onLogout: () => void; onNotify: (m: string) => void }
@@ -105,18 +103,8 @@ function EditForm({ me, onSaved, onClose }: { me: P; onSaved: () => Promise<void
   const [fav, setFav] = useState(me.favoriteDate ?? '')
   const [music, setMusic] = useState(me.music ?? '')
   const [choice, setChoice] = useState<AvatarChoice>({ kind: 'keep' })
-  const [ach, setAch] = useState<AchievementRow[] | null>(null)
-  const [featured, setFeatured] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  useEffect(() => {
-    fetchAchievements().then((r) => {
-      const got = r.filter((x) => x.unlocked)
-      setAch(got)
-      setFeatured(got.filter((x) => x.featured_rank).sort((a, b) => (a.featured_rank ?? 0) - (b.featured_rank ?? 0)).map((x) => x.id))
-    }).catch(() => setAch([]))
-  }, [])
-  const toggle = (id: string) => setFeatured((f) => (f.includes(id) ? f.filter((x) => x !== id) : f.length >= 3 ? f : [...f, id]))
 
   const save = async () => {
     if (!me.id || !name.trim()) { setErr('Escreva seu nome.'); return }
@@ -128,7 +116,6 @@ function EditForm({ me, onSaved, onClose }: { me: P; onSaved: () => Promise<void
       try {
         await saveProfile(me.id, { display_name: name.trim(), about: about.trim() || null, favorite_date: fav || null, music_url: music.trim() || null, ...(avatar_url ? { avatar_url } : {}) })
       } catch { setErr('Não consegui salvar o perfil agora. Tente de novo.'); return }
-      if (ach) { try { await setFeaturedAchievements(featured) } catch { setErr('O perfil foi salvo, mas não consegui salvar as conquistas em destaque.'); return } }
       await onSaved()
       onClose()
     } finally { setBusy(false) }
@@ -153,25 +140,6 @@ function EditForm({ me, onSaved, onClose }: { me: P; onSaved: () => Promise<void
           {FAV_DATES.map((d) => <option key={d.key} value={d.key}>{d.emoji} {d.label}</option>)}
         </select>
       </label>
-      <div>
-        <span className="text-xs uppercase tracking-widest text-cream/60">Conquistas em destaque (até 3)</span>
-        {ach && !ach.length && <p className="mt-1 text-xs text-cream/55">Desbloqueie conquistas para destacá-las no seu perfil. As outras ficam só com você; os outros veem apenas quantas você tem.</p>}
-        {!!ach?.length && (
-          <>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {ach.map((a) => {
-                const on = featured.includes(a.id)
-                return (
-                  <button key={a.id} type="button" onClick={() => toggle(a.id)} aria-pressed={on} className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center text-[11px] font-bold ${on ? 'border-gold bg-gold/15' : 'border-white/10 bg-white/5'}`}>
-                    <Medal icon={a.icon} size={36} />{a.name}
-                  </button>
-                )
-              })}
-            </div>
-            <p className="mt-1 text-xs text-cream/50">{featured.length}/3 escolhidas · quem visita vê só essas e o total de conquistas.</p>
-          </>
-        )}
-      </div>
       <label className="block">
         <span className="text-xs uppercase tracking-widest text-cream/60">Música do seu perfil (opcional)</span>
         <input value={music} maxLength={300} onChange={(e) => setMusic(e.target.value)} placeholder="cole um link do YouTube ou do SoundCloud" inputMode="url" className={field} />

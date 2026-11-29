@@ -1,7 +1,7 @@
 // Datas comemorativas para a "data favorita" do perfil (e candidatas a futuros eventos).
 export const FAV_DATES = [
   { key: 'natal', label: 'Natal', emoji: '🎄' },
-  { key: 'pascoa', label: 'Páscoa', emoji: '🐣' },
+  { key: 'pascoa', label: 'Páscoa', emoji: '🐰' },
   { key: 'halloween', label: 'Halloween', emoji: '🎃' },
   { key: 'namorados', label: 'Dia dos Namorados', emoji: '💘' },
   { key: 'carnaval', label: 'Carnaval', emoji: '🎭' },
