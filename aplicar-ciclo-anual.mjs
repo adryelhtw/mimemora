@@ -140,8 +140,8 @@ patch('src/components/ShareCard.tsx', {
 })
 patch('src/screens/Login.tsx', {
   marker: 'currentEvent',
-  imports: ["import { evYear, nextYear } from '../lib/currentEvent'"],
-  pairs: [["{ended ? 'uma novidade' : 'natal 2026'}", '{ended ? `natal ${nextYear()}` : `natal ${evYear()}`}']],
+  imports: ["import { evYear } from '../lib/currentEvent'"],
+  pairs: [["{ended ? 'uma novidade' : 'natal 2026'}", "{ended ? 'uma novidade' : `natal ${evYear()}`}"]],
 })
 patch('src/lib/treeStore.ts', {
   marker: 'currentEvent',
@@ -149,29 +149,20 @@ patch('src/lib/treeStore.ts', {
   pairs: [['`rascunho-arvore:natal-2026:${uid}`', '`rascunho-arvore:${evSlug()}:${uid}`']],
 })
 
-// ---------- telas de "evento encerrado" / "em breve": agora anunciam o próximo Natal ----------
+// ---------- telas de "evento encerrado": continuam com o mistério (só o ano do evento que acabou/está ativo vem do banco) ----------
 patch('src/screens/Events.tsx', {
   marker: 'currentEvent',
-  imports: ["import { evName, fmtLong, nextStartIso, nextYear } from '../lib/currentEvent'"],
+  imports: ["import { evName } from '../lib/currentEvent'"],
   pairs: [
-    [/<h2 className="font-display text-xl">Nenhum evento acontecendo agora<\/h2>\s*<p className="mt-1 text-cream\/75">Uma nova experiência está sendo preparada\. Fique de olho!<\/p>/,
-`<h2 className="font-display text-xl">Nenhum evento acontecendo agora</h2>
-          <p className="mt-1 text-cream/75">{nextStartIso() ? \`O Natal \${nextYear()} começa em \${fmtLong(nextStartIso())}. Prepare-se para montar a sua nova árvore!\` : 'Uma nova experiência está sendo preparada. Fique de olho!'}</p>
-          {nextStartIso() && <div className="mt-4"><Countdown compact mode="start" to={nextStartIso()} /></div>}`],
     ['Reviver o Natal 2026 nas Memórias →', 'Rever minhas memórias →'],
     ['<h2 className="font-display text-2xl">Natal 2026</h2>', '<h2 className="font-display text-2xl">{evName()}</h2>'],
   ],
 })
 patch('src/screens/EndedHome.tsx', {
   marker: 'currentEvent',
-  imports: ["import { evName, evYear, fmtLong, nextStartIso, nextYear } from '../lib/currentEvent'", "import { Countdown } from '../events/natal-2026/Countdown'"],
+  imports: ["import { evName, evYear } from '../lib/currentEvent'"],
   pairs: [
-    ['Uma nova experiência está sendo preparada...', 'Até o próximo Natal...'],
-    [/<p className="text-cream\/85">O Natal 2026 chegou ao fim[^<]*<\/p>/,
-`<p className="text-cream/85">O {evName()} chegou ao fim, mas a história continua: {nextStartIso() ? \`o Natal \${nextYear()} começa em \${fmtLong(nextStartIso())}\` : 'em breve haverá um novo Natal'}, com uma árvore nova para você montar e enfeitar. Até lá, você pode rever as lembranças que ficaram.</p>`],
-    ['<p className="font-hand text-2xl leading-tight text-gold">Enquanto isso, você pode revisitar as lembranças que ficaram.</p>',
-`<p className="font-hand text-2xl leading-tight text-gold">Enquanto isso, você pode revisitar as lembranças que ficaram.</p>
-        {nextStartIso() && <div className="pt-2"><Countdown mode="start" to={nextStartIso()} /></div>}`],
+    ['O Natal 2026 chegou ao fim,', 'O {evName()} chegou ao fim,'],
     ['Você não montou uma árvore no Natal 2026,', 'Você não montou uma árvore no Natal {evYear()},'],
     ['REVIVER NATAL 2026', 'REVER MINHAS MEMÓRIAS'],
   ],
