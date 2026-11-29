@@ -14,7 +14,7 @@ import { favLabel } from '../lib/dates'
 import { AchievementsStrip } from '../components/AchievementsStrip'
 import { GiftInfoSheet, SendGiftPanel } from '../components/GiftSheets'
 import { Avatar } from '../components/ui'
-import { errText, fetchIsFollowing, fetchPublic, setFollow } from '../lib/api'
+import { errText, fetchEventBySlug, fetchIsFollowing, fetchPublic, setFollow } from '../lib/api'
 import type { EventRow, PlaceFn } from '../lib/api'
 import { nowMs } from '../lib/clock'
 import { orderOrnaments } from '../lib/letters'
@@ -27,7 +27,7 @@ type Props = { me: Profile | null; eventId: string; event: EventRow; onPlace: Pl
 
 // Página pública /u/:username (perfil + árvore). As mensagens só chegam, uma a uma, pela função read_letter (o servidor confere se o dono já
 // fez a revelação ou, encerrado o evento, se a memória é pública). Quem tem bloqueio com o dono não encontra a página.
-export function PublicTree({ me, eventId, event, onPlace, onNotify }: Props) {
+function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const { username = '', eventSlug } = useParams()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -105,7 +105,7 @@ export function PublicTree({ me, eventId, event, onPlace, onNotify }: Props) {
       <ProfileFx kind={owner.effect} full />
       <div className="flex flex-col items-center gap-1">
         <Avatar p={owner} size={56} />
-        <p className="font-display text-sm uppercase tracking-[.3em] text-gold">{profileOnly ? 'Perfil' : ended ? 'Memória · Natal 2026' : 'Natal 2026'}</p>
+        <p className="font-display text-sm uppercase tracking-[.3em] text-gold">{profileOnly ? 'Perfil' : ended ? `Memória · ${event.name}` : event.name}</p>
         <h1 className="font-display text-3xl">Árvore de @{owner.username}</h1>
         <p className="text-sm text-cream/70">{owner.name}</p>
         {owner.about && <p className="font-hand text-xl text-cream/90">“{owner.about}”</p>}
@@ -119,8 +119,8 @@ export function PublicTree({ me, eventId, event, onPlace, onNotify }: Props) {
         <div className="card space-y-3 p-5 text-cream/85">
           {t ? (
             <>
-              <p>{isMe ? 'Sua árvore do Natal 2026 virou uma memória.' : `@${owner.username} compartilhou a memória do Natal 2026.`}</p>
-              <Link to={`/u/${owner.username}/${event.slug}`} className="cta">Ver memória do Natal 2026</Link>
+              <p>{isMe ? `Sua árvore do ${event.name} virou uma memória.` : `@${owner.username} compartilhou a memória do ${event.name}.`}</p>
+              <Link to={`/u/${owner.username}/${event.slug}`} className="cta">Ver memória do {event.name}</Link>
             </>
           ) : <p>@{owner.username} não tem memórias públicas por aqui.</p>}
         </div>
@@ -143,7 +143,7 @@ export function PublicTree({ me, eventId, event, onPlace, onNotify }: Props) {
           {reader && <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={readOne} />}
         </>
       ) : (
-        <p className="card p-6 text-cream/80">{ended ? `A árvore de Natal 2026 de @${owner.username} não está disponível: ainda não foi criada ou a memória é privada.` : `@${owner.username} ainda não criou a árvore de Natal.`}</p>
+        <p className="card p-6 text-cream/80">{ended ? `A árvore de ${event.name} de @${owner.username} não está disponível: ainda não foi criada ou a memória é privada.` : `@${owner.username} ainda não criou a árvore de Natal.`}</p>
       )}
 
       {owner.music && <MusicPlayer url={owner.music} owner={owner.username} />}
@@ -157,4 +157,22 @@ export function PublicTree({ me, eventId, event, onPlace, onNotify }: Props) {
       )}
     </section>
   )
+}
+
+// /u/usuario/natal-AAAA de um ano anterior: busca aquela edição e mostra a memória dela (links antigos nunca quebram).
+export function PublicTree(props: Props) {
+  const { eventSlug } = useParams()
+  const isPast = !!eventSlug && eventSlug !== props.event.slug
+  const [past, setPast] = useState<EventRow | null | undefined>(undefined)
+  useEffect(() => {
+    if (!isPast || !eventSlug) return
+    let alive = true
+    setPast(undefined)
+    fetchEventBySlug(eventSlug).then((e) => alive && setPast(e)).catch(() => alive && setPast(null))
+    return () => { alive = false }
+  }, [isPast, eventSlug])
+  if (!isPast) return <PublicTreeInner {...props} />
+  if (past === undefined) return <p className="py-20 text-center text-cream/70">Carregando a árvore…</p>
+  if (!past) return <p className="py-20 text-center text-cream/70">Não encontramos esse usuário. <Link to="/" className="text-gold">Voltar</Link></p>
+  return <PublicTreeInner {...props} event={past} eventId={past.id} />
 }

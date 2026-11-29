@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { CONTACT_EMAIL } from './config/app'
@@ -18,7 +18,7 @@ import { Logo } from './components/Logo'
 import { ShareSheet } from './components/ShareSheet'
 import { AdSlot } from './components/AdSlot'
 import { MimosProvider, useMimos } from './lib/mimosContext'
-import { syncClock } from './lib/clock'
+import { nowMs, syncClock } from './lib/clock'
 import { phaseOf } from './lib/phase'
 import { claimReferral } from './lib/mimos'
 import { syncPush } from './lib/push'
@@ -36,6 +36,7 @@ import { Memories } from './screens/Memories'
 import { Events } from './screens/Events'
 import { ProfileScreen } from './screens/Profile'
 import { PublicTree } from './screens/PublicTree'
+import { setCurrentEvent } from './lib/currentEvent'
 
 const TABS: [string, IconName, string][] = [['/', 'tree', 'Árvore'], ['/enfeitar', 'gift', 'Enfeitar'], ['/memorias', 'heart', 'Memórias'], ['/eventos', 'cal', 'Eventos'], ['/perfil', 'user', 'Perfil']]
 // Evento aberto: tudo. A partir de 25/12 não há mais o que enfeitar. Depois de 01/01 o evento acabou: início, memórias, eventos e perfil.
@@ -68,7 +69,7 @@ function AppRoutes() {
   const [, setTick] = useState(0)   // reavalia a fase do evento sem precisar recarregar a página (ex.: virada para 25/12 e para 01/01)
   useEffect(() => { const i = setInterval(() => setTick((n) => n + 1), 15000); return () => clearInterval(i) }, [])
   const [eventErr, setEventErr] = useState('')
-  const [mineBox, setMineBox] = useState<{ user: string; tree: TreeData | null } | null>(null)
+  const [mineBox, setMineBox] = useState<{ user: string; ev: string; tree: TreeData | null } | null>(null)
   const [justCreated, setJustCreated] = useState(false)
   const [share, setShare] = useState(false)
   const [toast, setToast] = useState('')
@@ -76,8 +77,8 @@ function AppRoutes() {
   const username = db?.username ?? null
   const me = db && db.username ? toProfile(db) : null
   // undefined = ainda carregando a árvore deste usuário (evita redirecionar para "criar árvore" por engano)
-  const mine: TreeData | null | undefined = !username ? null : mineBox?.user === username ? mineBox.tree : undefined
-  const setMine = (t: TreeData | null) => { if (username) setMineBox({ user: username, tree: t }) }
+  const mine: TreeData | null | undefined = !username ? null : mineBox?.user === username && mineBox.ev === event?.id ? mineBox.tree : undefined
+  const setMine = (t: TreeData | null) => { if (username) setMineBox({ user: username, ev: event?.id ?? '', tree: t }) }
 
   // Primeira revelação gravada no servidor: o estado local acompanha (a introdução não volta e o Home mostra a árvore direto).
   const onRevealed = (iso: string) => { if (mine && !mine.revealedAt) setMine({ ...mine, revealedAt: iso }) }
@@ -90,9 +91,17 @@ function AppRoutes() {
 
   useEffect(() => {
     if (!configured) { setEvent(null); return }
-    fetchEvent().then((e) => { setEvent(e); if (!e) setEventErr('a consulta funcionou, mas não voltou nenhuma linha (o evento não foi inserido ou a leitura está bloqueada)') })
+    fetchEvent().then((e) => { setCurrentEvent(e); setEvent(e); if (!e) setEventErr('a consulta funcionou, mas não voltou nenhuma linha (o evento não foi inserido ou a leitura está bloqueada)') })
       .catch((e) => { setEvent(null); setEventErr((e as { message?: string })?.message ?? String(e)) })
   }, [])
+
+  // Virada do ano: depois de 01/01 a edição fica encerrada; quando chega o início da próxima (1º de novembro) o site busca a nova edição sozinho.
+  const lastRoll = useRef(0)
+  useEffect(() => {
+    if (!event?.next_starts_at || nowMs() < new Date(event.next_starts_at).getTime() || Date.now() - lastRoll.current < 30000) return
+    lastRoll.current = Date.now()
+    fetchEvent().then((e) => { if (e && e.id !== event.id) { setCurrentEvent(e); setEvent(e) } }).catch(() => undefined)
+  })   // sem lista de dependências de propósito: reavalia a cada atualização (a tela já atualiza a cada 15 s)
 
   const loadMine = useCallback(async () => {
     if (!event || !username) return null
@@ -103,8 +112,8 @@ function AppRoutes() {
     if (!username || !event) return
     let alive = true
     fetchPublic(username, event.id)
-      .then((r) => alive && setMineBox({ user: username, tree: r?.tree ?? null }))
-      .catch(() => alive && setMineBox({ user: username, tree: null }))
+      .then((r) => alive && setMineBox({ user: username, ev: event.id, tree: r?.tree ?? null }))
+      .catch(() => alive && setMineBox({ user: username, ev: event.id, tree: null }))
     return () => { alive = false }
   }, [username, event])
 
@@ -188,7 +197,7 @@ function AppRoutes() {
   let content: ReactElement
   if (!configured) content = <Notice title="Falta configurar o Supabase">{`O site recebeu: VITE_SUPABASE_URL = ${configStatus.url}${configStatus.urlStart ? ` (${configStatus.urlStart}…)` : ''}; VITE_SUPABASE_ANON_KEY = ${configStatus.keyLength} caracteres (precisa de mais de 20). Na Vercel: Settings → Environment Variables e depois Redeploy. No Codespaces: arquivo .env.local e reiniciar o npm run dev.`}</Notice>
   else if (loading) content = <div className="grid place-items-center py-28" role="status" aria-label="Carregando"><Logo className="h-10 animate-pulse text-cream/80" /></div>
-  else if (!event) content = <Notice title="Evento não encontrado">{`O evento Natal 2026 não foi encontrado no banco. Detalhe técnico: ${eventErr || 'sem detalhe'}`}</Notice>
+  else if (!event) content = <Notice title="Evento não encontrado">{`O evento de Natal não foi encontrado no banco. Detalhe técnico: ${eventErr || 'sem detalhe'}`}</Notice>
   else content = (
     <Routes>
       <Route path="/" element={ended ? <EndedHome loggedIn={!!session} hasUsername={!!username} hasTree={!!mine} /> : gate(<Home me={me!} tree={mine!} event={event} onShare={openShare} onRevealed={onRevealed} onNotify={flash} />)} />

@@ -1,6 +1,7 @@
 import type { LightsKey, Ornament, SceneKey, TopperKey, TreeModel } from '../types'
 import { Tree } from '../events/natal-2026/Tree'
 import { LogoGlyphs } from './Logo'
+import { evYear } from '../lib/currentEvent'
 
 export const SIZE = { link: [1200, 630], post: [1080, 1350], story: [1080, 1920] } as const
 export type Fmt = keyof typeof SIZE
@@ -28,7 +29,7 @@ export function ShareCardSvg({ username, model, lights, topper, scene, ornaments
       <rect width={w} height={h} fill="url(#gl)" />
       <rect x="14" y="14" width={w - 28} height={h - 28} rx="30" fill="none" stroke="#f2c46d" strokeOpacity=".4" strokeWidth="2" />
       <Tree model={model} lights={lights} topper={topper} scene={scene} backdrop ornaments={ornaments} animated={false} x={tx} y={ty} width={tw} height={th} />
-      <text x={x} y={land ? 105 : 120 + dy} fill="#f2c46d" fontFamily={F} fontSize="26" letterSpacing="7" textAnchor={a}>CONVITE · NATAL 2026</text>
+      <text x={x} y={land ? 105 : 120 + dy} fill="#f2c46d" fontFamily={F} fontSize="26" letterSpacing="7" textAnchor={a}>CONVITE · NATAL {evYear()}</text>
       <text x={x} y={t0} fill="#fbf3e4" fontFamily={F} fontWeight="700" fontSize={fs} textAnchor={a}>Deixe um enfeite</text>
       <text x={x} y={t0 + lh} fill="#fbf3e4" fontFamily={F} fontWeight="700" fontSize={fs} textAnchor={a}>na minha árvore</text>
       <text x={x} y={t0 + lh * 2} fill="#f2c46d" fontFamily={F} fontWeight="700" fontSize={fs} textAnchor={a}>de Natal</text>

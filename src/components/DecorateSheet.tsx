@@ -4,6 +4,7 @@ import { ORNAMENTS, OrnamentIcon } from '../events/natal-2026/ornaments'
 import { SIDE_CAP } from '../events/natal-2026/Tree'
 import { TreeFlip } from '../events/natal-2026/TreeFlip'
 import { Sheet } from './ui'
+import { opensDay } from '../lib/currentEvent'
 
 // onPlace devolve null se deu certo, ou o texto do erro (ex.: alguém ocupou a posição antes).
 type Props = { target: TreeData | null; me: Profile; onClose: () => void; onPlace: (type: OrnamentType, message: string, side: Side, slot: number) => Promise<string | null> }
@@ -48,7 +49,7 @@ function Form({ target, me, onSubmit, onDone }: { target: TreeData; me: Profile;
       <label className="block">
         <span className="text-xs uppercase tracking-widest text-cream/60">Sua mensagem secreta</span>
         <textarea value={msg} maxLength={500} onChange={(e) => setMsg(e.target.value)} rows={4} placeholder="Escreva algo carinhoso..." className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 p-3" />
-        <span className="text-xs text-cream/50">{msg.length}/500 · só poderá ser lida a partir de 25/12/2026, 00:00 (Brasília)</span>
+        <span className="text-xs text-cream/50">{msg.length}/500 · só poderá ser lida a partir de {opensDay()}, 00:00 (Brasília)</span>
       </label>
       <button className="cta disabled:opacity-40" disabled={!type || !msg.trim()} onClick={() => setStep(2)}>Escolher a posição →</button>
     </div>

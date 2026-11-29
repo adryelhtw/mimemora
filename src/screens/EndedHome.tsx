@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { evName, evYear, fmtLong, nextStartIso, nextYear } from '../lib/currentEvent'
+import { Countdown } from '../events/natal-2026/Countdown'
 
 // Home depois do encerramento do Natal 2026. Não mostra contagem, fases nem botões de participação,
 // e não revela nada sobre o próximo evento: só uma caixa lacrada com luz pela fresta.
@@ -33,14 +35,15 @@ export function EndedHome({ loggedIn, hasUsername, hasTree }: { loggedIn: boolea
         <div className="relative h-full w-full"><SealedBox /></div>
       </div>
       <div className="space-y-3">
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Uma nova experiência está sendo preparada...</h1>
-        <p className="text-cream/85">O Natal 2026 chegou ao fim, mas essa história não termina aqui. Estamos preparando uma nova experiência. Ainda não podemos revelar o que vem por aí. Fique de olho!</p>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Até o próximo Natal...</h1>
+        <p className="text-cream/85">O {evName()} chegou ao fim, mas a história continua: {nextStartIso() ? `o Natal ${nextYear()} começa em ${fmtLong(nextStartIso())}` : 'em breve haverá um novo Natal'}, com uma árvore nova para você montar e enfeitar. Até lá, você pode rever as lembranças que ficaram.</p>
         <p className="font-hand text-2xl leading-tight text-gold">Enquanto isso, você pode revisitar as lembranças que ficaram.</p>
+        {nextStartIso() && <div className="pt-2"><Countdown mode="start" to={nextStartIso()} /></div>}
       </div>
       {loggedIn && hasUsername && !hasTree && (
-        <p className="card p-3 text-sm text-cream/80" role="status">Você não montou uma árvore no Natal 2026, então ainda não há memórias suas por aqui. A criação de árvores fechou em 25/12 e o evento terminou em 1º de janeiro.</p>
+        <p className="card p-3 text-sm text-cream/80" role="status">Você não montou uma árvore no Natal {evYear()}, então ainda não há memórias suas por aqui. A criação de árvores fechou em 25/12 e o evento terminou em 1º de janeiro.</p>
       )}
-      <Link to="/memorias" className="cta">REVIVER NATAL 2026</Link>
+      <Link to="/memorias" className="cta">REVER MINHAS MEMÓRIAS</Link>
       {!loggedIn && <Link to="/entrar" className="text-sm font-bold text-gold underline">Entrar na minha conta</Link>}
     </section>
   )

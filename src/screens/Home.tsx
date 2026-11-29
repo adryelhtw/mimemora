@@ -14,6 +14,7 @@ import { orderOrnaments, useOwnerLetters } from '../lib/letters'
 import { GiftInfoSheet, GiftsReceived } from '../components/GiftSheets'
 import type { EventRow } from '../lib/api'
 import { nowMs } from '../lib/clock'
+import { evName, opensDay } from '../lib/currentEvent'
 
 type Props = { me: Profile; tree: TreeData; event: EventRow; onShare: () => void; onRevealed: (iso: string) => void; onNotify: (m: string) => void }
 
@@ -64,7 +65,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
         </div>
         <div className="space-y-5 text-center lg:text-left">
           <div>
-            <p className="font-hand text-2xl leading-none text-gold">Natal 2026 · @{me.username}</p>
+            <p className="font-hand text-2xl leading-none text-gold">{evName()} · @{me.username}</p>
             <h1 className="mt-1 font-display text-3xl leading-tight sm:text-4xl">Cada enfeite guarda um segredo</h1>
           </div>
           {opened && <RevealPanel tree={tree} eventId={event.id} openedIds={openedIds} onNotify={onNotify} />}
@@ -89,7 +90,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
         <div className="space-y-3 text-center">
           {pick && <OrnamentIcon type={pick.type} className="mx-auto h-28 w-24" />}
           <p className="font-hand text-3xl text-gold">Uma mensagem secreta</p>
-          <p className="text-cream/80">Ela só pode ser lida a partir de 25/12/2026, às 00:00 (horário de Brasília).</p>
+          <p className="text-cream/80">Ela só pode ser lida a partir de {opensDay()}, às 00:00 (horário de Brasília).</p>
           {pick && <p className="text-xs text-cream/60">Pendurado no {pick.side} da árvore</p>}
         </div>
       </Sheet>

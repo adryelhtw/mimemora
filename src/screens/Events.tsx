@@ -3,6 +3,7 @@ import { upcoming } from '../mocks/data'
 import type { TreeData } from '../types'
 import { Tree } from '../events/natal-2026/Tree'
 import { Countdown } from '../events/natal-2026/Countdown'
+import { evName, fmtLong, nextStartIso, nextYear } from '../lib/currentEvent'
 
 export function Events({ tree, ended = false }: { tree: TreeData | null; ended?: boolean }) {
   // Depois do encerramento o Natal 2026 não aparece como evento ativo (só nas Memórias) e nenhum evento futuro é anunciado.
@@ -13,9 +14,10 @@ export function Events({ tree, ended = false }: { tree: TreeData | null; ended?:
         <article className="card p-6 text-center">
           <Tree model="classica" animated={false} base={false} className="mx-auto mb-3 h-24 opacity-50" />
           <h2 className="font-display text-xl">Nenhum evento acontecendo agora</h2>
-          <p className="mt-1 text-cream/75">Uma nova experiência está sendo preparada. Fique de olho!</p>
+          <p className="mt-1 text-cream/75">{nextStartIso() ? `O Natal ${nextYear()} começa em ${fmtLong(nextStartIso())}. Prepare-se para montar a sua nova árvore!` : 'Uma nova experiência está sendo preparada. Fique de olho!'}</p>
+          {nextStartIso() && <div className="mt-4"><Countdown compact mode="start" to={nextStartIso()} /></div>}
         </article>
-        <Link to="/memorias" className="inline-block font-bold text-gold">Reviver o Natal 2026 nas Memórias →</Link>
+        <Link to="/memorias" className="inline-block font-bold text-gold">Rever minhas memórias →</Link>
       </section>
     )
   }
@@ -27,7 +29,7 @@ export function Events({ tree, ended = false }: { tree: TreeData | null; ended?:
         <div className="mt-3 grid items-center gap-4 sm:grid-cols-[140px_1fr]">
           <Tree model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} base={false} className="mx-auto h-40" />
           <div className="space-y-3">
-            <h2 className="font-display text-2xl">Natal 2026</h2>
+            <h2 className="font-display text-2xl">{evName()}</h2>
             <p className="text-cream/80">Monte sua árvore, receba enfeites com mensagens secretas e abra tudo no dia 25.</p>
             <Countdown compact />
             <Link to="/" className="inline-block font-bold text-gold">Ir para minha árvore →</Link>

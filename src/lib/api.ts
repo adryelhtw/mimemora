@@ -2,10 +2,9 @@ import { supabase } from './supabase'
 import { fetchCosmetics, fetchGifts } from './mimos'
 import type { Look, Memory, Ornament, OrnamentType, Profile, Side, TreeData } from '../types'
 
-export const EVENT_SLUG = 'natal-2026'
 
 export type DbProfile = { id: string; username: string | null; display_name: string | null; avatar_url: string | null; music_url?: string | null; card_url?: string | null; about?: string | null; favorite_date?: string | null }
-export type EventRow = { id: string; slug: string; name: string; starts_at: string; opens_at: string; ends_at: string; year: number; expectation_at: string | null }
+export type EventRow = { id: string; slug: string; name: string; starts_at: string; opens_at: string; ends_at: string; year: number; expectation_at: string | null; next_starts_at?: string | null; next_year?: number | null }
 export type TreeCard = { id: string; owner: Profile; look: Look; count: number }
 export type PlaceFn = (participationId: string, type: OrnamentType, message: string, side: Side, slot: number) => Promise<string | null>
 
@@ -49,8 +48,17 @@ export const isUnique = (e: unknown) => (e as { code?: string } | null)?.code ==
 const hueOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
 export const toProfile = (r: DbProfile): Profile => ({ id: r.id, username: r.username ?? '', name: r.display_name || r.username || 'Amigo', hue: hueOf(r.username ?? ''), photo: r.avatar_url ?? undefined, music: r.music_url ?? undefined, about: r.about ?? undefined, favoriteDate: r.favorite_date ?? undefined })
 
+// A edição "atual" é decidida pelo servidor (função current_event): a mais recente que já começou.
+// Ele mesmo cria as edições dos próximos anos, então o site nunca fica preso a um ano.
 export async function fetchEvent(): Promise<EventRow | null> {
-  const { data, error } = await supabase.from('events').select('id,slug,name,starts_at,opens_at,ends_at,year,expectation_at').eq('slug', EVENT_SLUG).maybeSingle()
+  const { data, error } = await supabase.rpc('current_event')
+  if (error) throw error
+  return (data as EventRow | null) ?? null
+}
+
+// Uma edição específica (links de memórias de anos anteriores: /u/usuario/natal-2026).
+export async function fetchEventBySlug(slug: string): Promise<EventRow | null> {
+  const { data, error } = await supabase.from('events').select('id,slug,name,starts_at,opens_at,ends_at,year,expectation_at').eq('slug', slug).maybeSingle()
   if (error) throw error
   return data
 }

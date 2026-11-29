@@ -8,6 +8,7 @@ import { Sheet } from '../components/ui'
 import { Link } from 'react-router-dom'
 import { fetchCatalog } from '../lib/mimos'
 import type { CatalogItem } from '../lib/mimos'
+import { evYear } from '../lib/currentEvent'
 
 type Props = { eventYear: number; me: Profile; confirmed: Look | null; justCreated: boolean; onConfirm: (l: Look) => Promise<string | null>; onFinish: () => void }
 
@@ -48,7 +49,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
           <Tree model={confirmed.model} lights={confirmed.lights} topper={confirmed.topper} scene={confirmed.scene} backdrop className="pop relative w-full" />
         </div>
         <p className="font-hand text-3xl text-gold">Pronto, @{me.username}!</p>
-        <h1 className="font-display text-3xl leading-tight">Sua árvore de Natal 2026 foi criada</h1>
+        <h1 className="font-display text-3xl leading-tight">Sua árvore de Natal {evYear()} foi criada</h1>
         <p className="text-cream/80">Ela é a sua árvore oficial neste Natal e não poderá ser alterada. Agora é só chamar os amigos para enfeitar.</p>
         <p className="text-sm text-cream/70">Convide amigos e ganhe mimos quando eles criarem a árvore: <Link to="/loja?aba=indicacoes" className="font-bold text-gold underline">ver indicações</Link></p>
         <button className="cta" onClick={onFinish}>Ver minha árvore</button>
@@ -60,7 +61,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
   return (
     <div className="relative z-10 mx-auto max-w-5xl px-4 pb-32 pt-4">
       <header className="mb-4 text-center lg:text-left">
-        <p className="font-hand text-2xl leading-none text-gold">Natal 2026 · @{me.username}</p>
+        <p className="font-hand text-2xl leading-none text-gold">Natal {evYear()} · @{me.username}</p>
         <h1 className="font-display text-3xl">Monte a sua árvore de Natal</h1>
         <p className="text-sm text-cream/70">Escolha com carinho: depois de criada, ela não poderá ser trocada.{restored && ' Continuamos de onde você parou.'}</p>
       </header>
@@ -116,7 +117,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
       <Sheet open={ask} onClose={() => setAsk(false)} title="Criar a sua árvore?">
         <div className="space-y-4 text-center">
           <Tree model={look.model} lights={look.lights} topper={look.topper} scene={look.scene} backdrop animated={false} className="mx-auto h-48" />
-          <p className="text-cream/80">Depois de criada, a árvore fica definida para o Natal 2026 e <b>não poderá ser alterada</b>.</p>
+          <p className="text-cream/80">Depois de criada, a árvore fica definida para o Natal {evYear()} e <b>não poderá ser alterada</b>.</p>
           <button className="cta disabled:opacity-50" disabled={busy} onClick={confirm}>{busy ? 'Criando…' : 'Criar minha árvore'}</button>
           <p className="min-h-5 text-sm font-bold text-gold" role="alert">{err}</p>
           <button className="font-bold text-gold" onClick={() => setAsk(false)}>Voltar e ajustar</button>

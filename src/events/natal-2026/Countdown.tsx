@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
-import { getEvent } from '../registry'
 import { nowMs } from '../../lib/clock'
+import { fmtDay, opensDay, opensIso } from '../../lib/currentEvent'
 
-const target = new Date(getEvent('natal-2026')!.opensAt).getTime()
-
-// PROTÓTIPO: usa o relógio do aparelho. Na versão real, o horário vem do servidor.
-const left = () => {
+const calc = (target: number) => {
   const ms = Math.max(0, target - nowMs()), s = Math.floor(ms / 1000)
   return { done: ms === 0, d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }
 }
 
-export function Countdown({ compact = false }: { compact?: boolean }) {
-  const [t, setT] = useState(left)
-  useEffect(() => { const i = setInterval(() => setT(left()), 1000); return () => clearInterval(i) }, [])
-  if (t.done) return <p className="countdown text-center font-display text-xl text-gold">É Natal! As mensagens já podem ser abertas 🎁</p>
-  const hint = t.d === 0 ? 'É hoje, à meia-noite!' : t.d === 1 ? 'Falta só um dia!' : 'Cada dia mais perto do 25'
+// mode "open": contagem até a abertura das mensagens (25/12 do ano da edição). mode "start": até o início do próximo Natal (1º/11).
+export function Countdown({ compact = false, to, mode = 'open' }: { compact?: boolean; to?: string; mode?: 'open' | 'start' }) {
+  const target = new Date(to ?? opensIso()).getTime()
+  const [t, setT] = useState(() => calc(target))
+  useEffect(() => {
+    setT(calc(target))
+    const i = setInterval(() => setT(calc(target)), 1000)
+    return () => clearInterval(i)
+  }, [target])
+  if (t.done) return <p className="countdown text-center font-display text-xl text-gold">{mode === 'start' ? 'O novo Natal chegou! Vá montar a sua árvore 🎄' : 'É Natal! As mensagens já podem ser abertas 🎁'}</p>
+  const hint = t.d === 0 ? (mode === 'start' ? 'É hoje!' : 'É hoje, à meia-noite!') : t.d === 1 ? 'Falta só um dia!' : mode === 'start' ? 'Cada dia mais perto da nova árvore' : 'Cada dia mais perto do 25'
   const cells: [string, number][] = [['dias', t.d], ['horas', t.h], ['min', t.m], ['seg', t.s]]
   return (
     <div className="countdown">
@@ -32,7 +35,7 @@ export function Countdown({ compact = false }: { compact?: boolean }) {
           </div>
         ))}
       </div>
-      {!compact && <p className="mt-3 text-center text-xs text-cream/60">As mensagens abrem em 25/12/2026, às 00:00 (Brasília)</p>}
+      {!compact && <p className="mt-3 text-center text-xs text-cream/60">{mode === 'start' ? `A nova árvore abre em ${fmtDay(to)}, às 00:00 (Brasília)` : `As mensagens abrem em ${opensDay()}, às 00:00 (Brasília)`}</p>}
     </div>
   )
 }

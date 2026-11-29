@@ -2,9 +2,10 @@
 import type { Look } from '../types'
 import { LIGHTS, MODELS, TOPPERS } from '../events/natal-2026/Tree'
 import { SCENES } from '../events/natal-2026/scenes'
+import { evSlug } from './currentEvent'
 
 export const DEFAULT_LOOK: Look = { model: 'classica', lights: 'douradas', topper: 'estrela', scene: 'neve' }
-const key = (uid: string) => `rascunho-arvore:natal-2026:${uid}`
+const key = (uid: string) => `rascunho-arvore:${evSlug()}:${uid}`
 
 export const loadDraft = (uid: string): Look | null => {
   try {

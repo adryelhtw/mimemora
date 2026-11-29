@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Tree } from '../events/natal-2026/Tree'
 import { Logo } from '../components/Logo'
+import { evYear, nextYear } from '../lib/currentEvent'
 
 export const NEXT_KEY = 'apos-login'
 type Mode = 'entrar' | 'criar' | 'recuperar'
@@ -104,7 +105,7 @@ export function Login({ ended = false }: { ended?: boolean }) {
       {info && <p className="card w-full p-3 text-sm">{info}</p>}
       <p className="min-h-5 text-sm font-bold text-gold" role="alert">{err}</p>
       <div className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-2 opacity-90" aria-hidden="true">
-        <div className="text-right text-[11px] leading-tight text-cream/60"><span className="block uppercase tracking-widest">{ended ? 'em breve' : 'evento atual'}</span><span className="font-hand text-lg text-gold">{ended ? 'uma novidade' : 'natal 2026'}</span></div>
+        <div className="text-right text-[11px] leading-tight text-cream/60"><span className="block uppercase tracking-widest">{ended ? 'em breve' : 'evento atual'}</span><span className="font-hand text-lg text-gold">{ended ? `natal ${nextYear()}` : `natal ${evYear()}`}</span></div>
         <Tree model="classica" animated={false} className="h-20" />
       </div>
     </section>
