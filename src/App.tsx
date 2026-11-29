@@ -216,7 +216,7 @@ function AppRoutes() {
       <ScrollTop />
       {import.meta.env.DEV && <ErrorBanner />}
       {!bare && (
-        <header className="relative z-10 mx-auto flex max-w-5xl items-center justify-between gap-2 py-3 pl-3 pr-10 sm:px-4">
+        <header className="relative z-40 mx-auto flex max-w-5xl items-center justify-between gap-2 py-3 pl-3 pr-10 sm:px-4">
           <Link to="/" aria-label="mimemora, página inicial" className="shrink-0 text-cream"><Logo className="h-6 sm:h-7" /></Link>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {!session && <Link to="/entrar" className="pill">Entrar</Link>}
