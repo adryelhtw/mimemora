@@ -6,13 +6,18 @@ self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch { d = { body: event.data ? event.data.text() : '' } }
   // Todo push precisa mostrar um aviso (exigência do Safari/iOS e do Chrome), por isso não há "push silencioso" aqui.
-  event.waitUntil(self.registration.showNotification(d.title || 'mimemora', {
-    body: d.body || '',
-    icon: '/icon-192.png',
-    tag: d.tag || undefined,          // mesmo tag = o aviso novo substitui o anterior, em vez de empilhar
-    renotify: !!d.tag,
-    data: { url: d.url || '/' },
-  }))
+  event.waitUntil((async () => {
+    await self.registration.showNotification(d.title || 'mimemora', {
+      body: d.body || '',
+      icon: '/icon-192.png',
+      tag: d.tag || undefined,          // mesmo tag = o aviso novo substitui o anterior, em vez de empilhar
+      renotify: !!d.tag,
+      data: { url: d.url || '/' },
+    })
+    // abas abertas atualizam o pontinho da foto do perfil
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    all.forEach((c) => c.postMessage({ type: 'push' }))
+  })())
 })
 
 self.addEventListener('notificationclick', (event) => {

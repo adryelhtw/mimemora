@@ -9,7 +9,8 @@ import { createTree, fetchEvent, fetchPublic, isUnique, placeOrnament, toProfile
 import type { EventRow, PlaceFn } from './lib/api'
 import { clearDraft } from './lib/treeStore'
 import { publishCard } from './lib/card'
-import { Avatar, Snow, SnowToggle, Toast } from './components/ui'
+import { Snow, SnowToggle, Toast } from './components/ui'
+import { InboxMenu } from './components/InboxMenu'
 import { Icon } from './components/Icons'
 import type { IconName } from './components/Icons'
 import { ErrorBanner, ErrorBoundary } from './components/ErrorBoundary'
@@ -221,7 +222,7 @@ function AppRoutes() {
             {!session && <Link to="/entrar" className="pill">Entrar</Link>}
             {me && <Link to="/loja" aria-label="Seus mimos e a loja" className="rounded-full border border-gold/40 bg-white/5 px-2.5 py-1.5 text-sm font-bold text-gold hover:bg-white/10">✦ {balance ?? '…'}</Link>}
             {me && mine && live && <button className="pill pill-compact" onClick={openShare} aria-label="Compartilhar minha árvore"><Icon name="share" className="h-4 w-4" /><span className="hidden sm:inline">Compartilhar</span></button>}
-            {me && <Link to="/perfil" aria-label="Meu perfil" className="shrink-0"><Avatar p={me} size={42} /></Link>}
+            {me && <InboxMenu me={me} />}
           </div>
         </header>
       )}

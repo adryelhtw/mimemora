@@ -25,7 +25,7 @@ export const pick = (list) => list[Math.floor(Math.random() * list.length)]
 // Chamada ao Supabase com a chave de serviço (só existe aqui no servidor; nunca no navegador).
 export async function db(path, init = {}) {
   const { base, serviceKey } = cfg()
-  const r = await fetch(`${base}${path}`, { ...init, headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json', ...(init.headers || {}) } })
+  const r = await fetch(`${base}${path}`, { ...init, headers: { apikey: serviceKey, ...(serviceKey.startsWith('eyJ') ? { Authorization: `Bearer ${serviceKey}` } : {}), 'Content-Type': 'application/json', ...(init.headers || {}) } })
   if (!r.ok) throw new Error(`supabase ${r.status}: ${(await r.text()).slice(0, 200)}`)
   const t = await r.text()
   return t ? JSON.parse(t) : null
