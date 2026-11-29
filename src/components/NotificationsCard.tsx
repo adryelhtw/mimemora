@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { disablePush, enablePush, getPushPrefs, pushState, setPushPrefs, testNotification } from '../lib/push'
 import type { PushPrefs, PushState } from '../lib/push'
-import { canPrompt, installHint, isInstalled, onInstallChange, promptInstall } from '../lib/install'
+import { installHint, isInstalled, onInstallChange, promptInstall } from '../lib/install'
 
 const ROWS: [keyof PushPrefs, string][] = [
   ['social', 'gente nova por perto: seguidores, enfeites, presentes e brilhos'],
@@ -18,6 +18,7 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
   const [prefs, setPrefs] = useState<PushPrefs | null>(null)
   const [busy, setBusy] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
+  const [hint, setHint] = useState(false)
   const [, bump] = useState(0)
 
   const refresh = useCallback(async () => {
@@ -32,7 +33,7 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
   const showInstall = !isInstalled()
   if (!showBell && !showInstall) return null
 
-  const toggle = (p: Exclude<Panel, null>) => setPanel((cur) => (cur === p ? null : p))
+  const toggle = (p: Exclude<Panel, null>) => { setHint(false); setPanel((cur) => (cur === p ? null : p)) }
   const turnOn = async () => {
     setBusy(true)
     try { setSt(await enablePush()); await refresh() } catch { onNotify('Não consegui ligar os avisos agora. Tente de novo.') }
@@ -49,12 +50,14 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
     setPrefs(next)
     try { await setPushPrefs(next) } catch { setPrefs(prefs); onNotify('Não consegui salvar agora.') }
   }
+  // Com o botão automático do navegador (Chrome/Edge), abre a janela de instalação; sem ele (iPhone, Safari, Firefox), mostra o caminho pelo menu.
   const install = async () => {
     setBusy(true)
     try {
       const r = await promptInstall()
+      if (r === 'unavailable') setHint(true)
       if (r === 'accepted') { onNotify('App instalado! 🎉'); setPanel(null) }
-    } catch { onNotify('Não consegui abrir a instalação. Use o menu do navegador.') }
+    } catch { setHint(true) }
     setBusy(false)
   }
 
@@ -68,10 +71,9 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
       {panel === 'app' && showInstall && (
         <div className="card space-y-3 p-4 text-left">
           <p className="font-display text-xl">instalar o app ⬇️</p>
-          <p className="text-sm text-cream/80">Deixe o mimemora no seu aparelho: ele abre em tela cheia, direto da tela inicial, como um app de verdade. Não precisa de loja nem de download de arquivo.</p>
-          {canPrompt()
-            ? <button className="pill" onClick={install} disabled={busy}>{busy ? 'abrindo…' : 'instalar app'}</button>
-            : <p className="text-sm text-cream/80">{installHint()}</p>}
+          <p className="text-sm text-cream/75">Abre em tela cheia, direto da tela inicial. É o mesmo site, sem arquivo e sem loja: seguro, e dá para desinstalar quando quiser. 🔒</p>
+          <button className="pill" onClick={install} disabled={busy}>{busy ? 'abrindo…' : 'instalar app'}</button>
+          {hint && <p className="text-xs text-cream/65">{installHint()}</p>}
         </div>
       )}
 
