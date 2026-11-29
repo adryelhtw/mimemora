@@ -67,13 +67,8 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
 
       {panel === 'app' && showInstall && (
         <div className="card space-y-3 p-4 text-left">
-          <p className="font-display text-xl">instalar o app ⬇️ <span className="ml-1 align-middle text-xs font-bold text-gold">🔒 seguro</span></p>
-          <p className="text-sm text-cream/80">Deixe o mimemora no seu aparelho: ele abre em tela cheia, direto da tela inicial, como um app de verdade.</p>
-          <ul className="space-y-1.5 text-sm text-cream/80">
-            <li>✓ <b>Instalar é seguro.</b> É o mesmo site de sempre, em janela própria: não baixa arquivo e não passa por loja.</li>
-            <li>✓ <b>Fica protegido pelo navegador</b> e usa conexão segura (HTTPS). Ele não acessa seus arquivos, contatos ou fotos sem você escolher.</li>
-            <li>✓ <b>Você no controle.</b> Só pede permissão para o que você ativar, como os avisos, e dá para desinstalar a qualquer momento, como qualquer app.</li>
-          </ul>
+          <p className="font-display text-xl">instalar o app ⬇️</p>
+          <p className="text-sm text-cream/80">Deixe o mimemora no seu aparelho: ele abre em tela cheia, direto da tela inicial, como um app de verdade. Não precisa de loja nem de download de arquivo.</p>
           {canPrompt()
             ? <button className="pill" onClick={install} disabled={busy}>{busy ? 'abrindo…' : 'instalar app'}</button>
             : <p className="text-sm text-cream/80">{installHint()}</p>}
