@@ -188,14 +188,14 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
       {animated && SPARKLES.map(([x, y, k], i) => (
         <path key={i} d="M0-7 1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8Z" transform={`translate(${x} ${y}) scale(${k})`} fill="#fff8d6" className="twinkle" style={{ animationDelay: `${-i * 0.9}s` }} />
       ))}
-      {base && <Gifts scene={scene} />}
+      {base && !boxes.length && <Gifts scene={scene} />}   {/* com presentes de verdade no pé da árvore, os enfeites de chão saem para não sobrepor */}
       {boxes.map((g, i) => {
         const act = onGift ? () => onGift(g) : undefined
         const sender = g.from ? `@${g.from}` : '@oculto'
         const shortSender = sender.length > 7 ? `${sender.slice(0, 6)}…` : sender
         const isOpened = !!g.openedAt, color = BOX_COLORS[i % BOX_COLORS.length]
         return (
-          <g key={g.id} transform={`translate(${BOX_X[i] - 15} 364)`} style={{ cursor: act ? 'pointer' : undefined }} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
+          <g key={g.id} transform={`translate(${BOX_X[i] - 15} 354)`} style={{ cursor: act ? 'pointer' : undefined }} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
             aria-label={`Presente misterioso de ${g.from ? '@' + g.from : 'alguém'}${isOpened ? ' (aberto)' : ''}`} onClick={act} onKeyDown={act ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act() } } : undefined}>
             {giftHint && !isOpened && (
               <g className={animated ? 'gift-beam' : undefined} pointerEvents="none" aria-hidden="true">
@@ -205,14 +205,12 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
             )}
             {isOpened ? (
               <>
+                <polygon points="2,6 28,6 25,-10 5,-10" fill={color} stroke="#fff" strokeOpacity=".35" />
+                <polygon points="12,6 18,6 17.4,-10 12.6,-10" fill="#f2c46d" />
                 <rect y="7" width="30" height="17" rx="2" fill={color} stroke="#fff" strokeOpacity=".35" />
                 <rect x="12" y="7" width="6" height="17" fill="#f2c46d" />
                 <rect x="1.5" y="5" width="27" height="5" rx="1.5" fill="#1b1209" />
-                <path d="M15-5 16.6-1.6 20 0 16.6 1.6 15 5 13.4 1.6 10 0 13.4-1.6Z" fill="#fff3b0" className={animated ? 'twinkle' : undefined} />
-                <g transform="translate(16 -15) rotate(-22)">
-                  <rect width="30" height="7" rx="2" fill={color} stroke="#fff" strokeOpacity=".35" />
-                  <rect x="12" width="6" height="7" fill="#f2c46d" />
-                </g>
+                <rect x="4" y="6.2" width="22" height="1.6" rx=".8" fill="#fff3b0" opacity=".85" />
               </>
             ) : (
               <>

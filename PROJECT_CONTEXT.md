@@ -56,3 +56,8 @@ profiles · events · participations · contributions (único: participação+re
 - src/screens/Memories.tsx: a árvore da memória mostra as caixas no pé (abertas ou fechadas) e abre o GiftModal; o dono ainda pode abrir presente que ficou fechado (luz de convite também aqui).
 - src/components/MemoryExtras.tsx: agora só histórico do Brilho Mágico ("Brilhos Mágicos recebidos" e "Quem iluminou esta árvore?"). Presentes misteriosos não são mais listados ali.
 - Memória pública (/u/:username/natal-2026) já usa as caixas clicáveis pela PublicTree (Etapa 1).
+
+## Posição das caixas no pé da árvore (ajuste)
+- Tree.tsx: caixas 30x24 com topo em y=354 e base em y=378 (dentro da elipse clara do terreno, que é igual em todos os cenários), centros em BOX_X (folga de 8 entre elas).
+- Caixa aberta: tampa articulada atrás (presa à caixa, sem sair para os lados), luz fina na abertura.
+- Os presentes decorativos de chão (scenes.tsx -> Gifts) não aparecem quando há caixas reais; sem caixas, continuam como antes.
