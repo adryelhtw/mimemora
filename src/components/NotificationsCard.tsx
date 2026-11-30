@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { disablePush, enablePush, getPushPrefs, pushState, setPushPrefs, testNotification } from '../lib/push'
 import type { PushPrefs, PushState } from '../lib/push'
-import { canPrompt, installHint, isInstalled, isIosDevice, onInstallChange, promptInstall, wasOffered } from '../lib/install'
+import { canPrompt, installHint, isInstalled, isIosDevice, onInstallChange, promptInstall } from '../lib/install'
 
 const ROWS: [keyof PushPrefs, string][] = [
   ['social', 'gente nova por perto: seguidores, enfeites, presentes e brilhos'],
@@ -30,8 +30,7 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
   useEffect(() => onInstallChange(() => bump((n) => n + 1)), [])
 
   const showBell = !!st && st !== 'unconfigured'
-  // O ⬇️ só aparece onde a instalação é possível: o navegador liberou o botão (Chrome/Edge) ou é iPhone/iPad (que só tem o caminho pelo menu).
-  const showInstall = !isInstalled() && (wasOffered() || isIosDevice())
+  const showInstall = !isInstalled()
   if (!showBell && !showInstall) return null
 
   const toggle = (p: Exclude<Panel, null>) => { setHint(false); setPanel((cur) => (cur === p ? null : p)) }
@@ -52,7 +51,7 @@ export function NotificationsCard({ onNotify }: { onNotify: (m: string) => void 
     try { await setPushPrefs(next) } catch { setPrefs(prefs); onNotify('Não consegui salvar agora.') }
   }
   // Um toque abre a janela de instalação do navegador (ele sempre pede a confirmação da pessoa, por segurança).
-  // Só mostra o caminho pelo menu se a janela já foi usada e dispensada nesta visita.
+  // Só se o navegador ainda não liberou a instalação é que aparece, depois do toque, uma dica curta do menu.
   const install = async () => {
     setBusy(true)
     try {
