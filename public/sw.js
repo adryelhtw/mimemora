@@ -2,6 +2,9 @@
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 
+// Alguns navegadores só oferecem a instalação se o service worker tratar "fetch". Este não guarda nada em cache: tudo segue direto para a rede.
+self.addEventListener('fetch', () => {})
+
 self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch { d = { body: event.data ? event.data.text() : '' } }

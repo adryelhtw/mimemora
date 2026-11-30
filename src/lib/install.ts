@@ -51,7 +51,7 @@ export function installHint(): string {
   if (/android/i.test(ua)) return 'Abra o menu do navegador (⋮) e toque em “Instalar app” ou “Adicionar à tela inicial”.'
   if (/firefox/i.test(ua)) return 'O Firefox no computador não instala apps. Abra o mimemora no Chrome ou no Edge e use este botão por lá.'
   if (/safari/i.test(ua) && !/chrome|chromium|crios|edg/i.test(ua)) return 'No Safari do Mac, abra o menu Arquivo e escolha “Adicionar ao Dock”.'
-  return 'O navegador ainda não liberou o botão. Tente de novo em instantes ou use o ícone de instalar ao lado do endereço.'
+  return 'O navegador não liberou o botão agora (acontece, por exemplo, se o app já estiver instalado). Use o ícone de instalar ao lado do endereço ou o menu ⋮ → “Instalar”.'
 }
 
 // ---------- contagem anônima de instalações ----------
