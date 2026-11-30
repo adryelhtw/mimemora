@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Memory, Ornament, Side } from '../types'
-import { Tree } from '../events/natal-2026/Tree'
+import type { Gift, Memory, Ornament, Side } from '../types'
+import { MAX_BOXES, Tree } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { LetterModal } from '../components/LetterModal'
+import { GiftModal } from '../components/GiftModal'
 import { errText, fetchMemories } from '../lib/api'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
-import { openLetter, setMemoryPublic } from '../lib/mimos'
+import { fetchMemoryGifts, openLetter, setMemoryPublic } from '../lib/mimos'
 import { MemoryExtras } from '../components/MemoryExtras'
 
 // Uma memória (somente leitura): a árvore com os enfeites; clicar abre a carta no modal. Nada é gravado depois do fim do evento.
@@ -18,6 +19,17 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const list = useMemo(() => orderOrnaments(m.ornaments), [m.ornaments])
+  // Presentes da memória: as caixas ficam no pé da árvore (abertas = dá para ver o que o dono ganhou); o Brilho Mágico fica só como histórico abaixo.
+  const [gifts, setGifts] = useState<Gift[]>([])
+  const [boxIdx, setBoxIdx] = useState<number | null>(null)
+  const loadGifts = useCallback(() => {
+    fetchMemoryGifts(m.participationId)
+      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt }))))
+      .catch(() => undefined)
+  }, [m.participationId])
+  useEffect(() => { loadGifts() }, [loadGifts])
+  const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
+  const pickGift = (g: Gift) => { if (g.kind !== 'misterioso') return; const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) }
   const counts: Record<Side, number> = { frente: m.ornaments.filter((o) => o.side === 'frente').length, verso: m.ornaments.filter((o) => o.side === 'verso').length }
   const pick = (o: Ornament) => { const i = list.findIndex((x) => x.id === o.id); if (i >= 0) setIdx(i) }
   const goTo = (i: number) => { setIdx(i); const o = list[i]; if (o) setSide(o.side) }
@@ -37,7 +49,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
         <p className="font-display text-2xl text-gold">{m.eventName ?? `Natal ${m.year}`}</p>
         <p className="text-sm text-cream/70">{m.ornaments.length} {m.ornaments.length === 1 ? 'enfeite recebido' : 'enfeites recebidos'}{m.ornaments.length > 0 && ' · toque nos enfeites para ler'}</p>
       </div>
-      <TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} animated={false} onPick={pick} hint className="mx-auto w-full max-w-[320px]" />
+      <TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint animated={false} onPick={pick} hint className="mx-auto w-full max-w-[320px]" />
       <SideSwitch side={side} onSide={setSide} counts={counts} />
 
       <div className="rounded-xl bg-black/20 p-3 text-left text-sm">
@@ -56,6 +68,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
       </div>
       <MemoryExtras participationId={m.participationId} isOwner />
       <LetterModal list={list} index={idx} onIndex={goTo} onClose={() => setIdx(null)} load={load} />
+      <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={username} revealed onOpened={() => loadGifts()} />
     </article>
   )
 }

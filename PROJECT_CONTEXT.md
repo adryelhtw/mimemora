@@ -51,4 +51,8 @@ profiles · events · participations · contributions (único: participação+re
 - Depois de aberta: caixa fica aberta no pé da árvore (sem luz). Qualquer pessoa que veja a árvore toca nela e vê o que o dono ganhou (RPC gift_result, regra de visibilidade = memory_visible).
 - Migração nova: supabase/migrations/20261205000000_resultado_presente_misterioso.sql (rodar no Supabase antes de usar).
 - RevealPanel não tem mais a lista com botão "abrir presente".
-- Pendente (Etapa 2): Memórias com caixas abertas clicáveis (hoje MemoryExtras ainda lista os presentes); Brilho Mágico continua como histórico.
+
+## Presente Misterioso — Etapa 2 (Memórias)
+- src/screens/Memories.tsx: a árvore da memória mostra as caixas no pé (abertas ou fechadas) e abre o GiftModal; o dono ainda pode abrir presente que ficou fechado (luz de convite também aqui).
+- src/components/MemoryExtras.tsx: agora só histórico do Brilho Mágico ("Brilhos Mágicos recebidos" e "Quem iluminou esta árvore?"). Presentes misteriosos não são mais listados ali.
+- Memória pública (/u/:username/natal-2026) já usa as caixas clicáveis pela PublicTree (Etapa 1).
