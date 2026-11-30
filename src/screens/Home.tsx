@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Gift, Ornament, Profile, Side, TreeData } from '../types'
-import { MODELS, SIDE_CAP } from '../events/natal-2026/Tree'
+import { MAX_BOXES, MODELS, SIDE_CAP } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { Countdown } from '../events/natal-2026/Countdown'
@@ -9,6 +9,7 @@ import { Sheet } from '../components/ui'
 import { ShareButton } from '../components/ShareButton'
 import { Roulette } from '../components/Roulette'
 import { LetterModal } from '../components/LetterModal'
+import { GiftModal } from '../components/GiftModal'
 import { RevealPanel } from '../components/RevealPanel'
 import { orderOrnaments, useOwnerLetters } from '../lib/letters'
 import { GiftInfoSheet, GiftsReceived } from '../components/GiftSheets'
@@ -40,6 +41,11 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
   const { opened: openedIds, load: loadLetter } = useOwnerLetters(event.id, onRevealed)
   const list = useMemo(() => orderOrnaments(tree.ornaments), [tree.ornaments])
   const [giftInfo, setGiftInfo] = useState<Gift | null>(null)
+  const [boxIdx, setBoxIdx] = useState<number | null>(null)
+  const [boxOpenedAt, setBoxOpenedAt] = useState<Record<string, string>>({})
+  const gifts = useMemo(() => (tree.gifts ?? []).map((g) => (boxOpenedAt[g.id] ? { ...g, openedAt: g.openedAt ?? boxOpenedAt[g.id] } : g)), [tree.gifts, boxOpenedAt])
+  const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
+  const pickGift = (g: Gift) => { if (g.kind === 'misterioso') { const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) } else setGiftInfo(g) }
   const [side, setSide] = useState<Side>('frente')
   const [seenBack, setSeenBack] = useState(false)
   const n = tree.ornaments.length, total = SIDE_CAP * 2
@@ -54,7 +60,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
       <section className="grid items-center gap-6 lg:grid-cols-2">
         <div className="relative">
           <div className="glow" style={{ background: `radial-gradient(closest-side, ${MODELS[tree.model].glow}55, transparent 70%)` }} />
-          <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={tree.gifts} onGift={setGiftInfo} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} className="relative mx-auto w-full max-w-[440px]" style={{ maxHeight: '58dvh' }} />
+          <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={gifts} onGift={pickGift} giftHint={opened} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} className="relative mx-auto w-full max-w-[440px]" style={{ maxHeight: '58dvh' }} />
           <div className="relative mt-3"><SideSwitch side={side} onSide={go} counts={counts} nudge={counts.verso > 0 && !seenBack} /></div>
           {counts[other] > 0 && (
             <button onClick={() => go(other)} className="card relative mt-3 w-full p-3 text-left">
@@ -82,7 +88,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm lg:justify-start">
             {!opened && <Link to="/enfeitar" className="font-bold text-gold">Enfeitar a árvore de um amigo →</Link>}
             {!opened && <Link to="/loja?aba=indicacoes" className="text-cream/70 underline">convide amigos e ganhe mimos</Link>}
-            <GiftsReceived gifts={tree.gifts ?? []} />
+            <GiftsReceived gifts={gifts} />
           </div>
         </div>
       </section>
@@ -96,6 +102,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
       </Sheet>
       <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
       <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={loadLetter} />
+      <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={me.username} revealed={opened} onOpened={(id) => setBoxOpenedAt((m) => ({ ...m, [id]: new Date().toISOString() }))} />
     </>
   )
 }

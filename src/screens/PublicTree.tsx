@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Gift, Profile, Side, TreeData } from '../types'
-import { SIDE_CAP } from '../events/natal-2026/Tree'
+import { MAX_BOXES, SIDE_CAP } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { Countdown } from '../events/natal-2026/Countdown'
 import { DecorateSheet } from '../components/DecorateSheet'
 import { LetterModal } from '../components/LetterModal'
+import { GiftModal } from '../components/GiftModal'
 import { BlockSheet } from '../components/BlockSheet'
 import { MusicPlayer } from '../components/MusicPlayer'
 import { FollowStats } from '../components/FollowStats'
@@ -38,6 +39,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const [blockOpen, setBlockOpen] = useState(false)
   const [giftInfo, setGiftInfo] = useState<Gift | null>(null)
   const [letterIdx, setLetterIdx] = useState<number | null>(null)
+  const [boxIdx, setBoxIdx] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -91,6 +93,8 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const canRead = !!t && opened && (ended ? !!t.memoryPublic : !!t.revealedAt)
   const reader = !!me && !isMe && canRead
   const list = t ? orderOrnaments(t.ornaments) : []
+  const boxes = (t?.gifts ?? []).filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES)
+  const pickGift = (g: Gift) => { if (g.kind === 'misterioso') { const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) } else setGiftInfo(g) }
   const pickLetter = (o: { id: string }) => { const i = list.findIndex((x) => x.id === o.id); if (i >= 0) setLetterIdx(i) }
   const goLetter = (i: number) => { setLetterIdx(i); const o = list[i]; if (o) setSide(o.side) }
   const readOne = async (o: { id: string }): Promise<LetterData> => ({ body: (await readLetter(o.id)).body, first: false })   // visitante: sempre abertura simples
@@ -126,7 +130,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
         </div>
       ) : t ? (
         <>
-          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={setGiftInfo} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
+          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
           <SideSwitch side={side} onSide={setSide} counts={counts} />
           {reader && <p className="text-sm text-gold">Toque nos enfeites para ler as mensagens ✉️</p>}
           {!me && canRead && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ler as mensagens dos enfeites.</p>}
@@ -139,6 +143,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
           {!ended && me && !isMe && <SendGiftPanel me={me} tree={t} onSent={load} onNotify={onNotify} boxesOpen={!opened} />}
           {ended && t.id && <MemoryExtras participationId={t.id} isOwner={isMe} />}
           <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
+          <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner={isMe} ownerName={t.owner.username} revealed={opened} onOpened={() => { load() }} />
           {!opened && me && <DecorateSheet target={open ? t : null} me={me} onClose={() => setOpen(false)} onPlace={place} />}
           {reader && <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={readOne} />}
         </>

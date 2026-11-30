@@ -52,6 +52,13 @@ export const equipItem = (kind: 'frame' | 'effect', key: string) => rpc<void>('e
 export const rouletteStatus = () => rpc<RouletteStatus>('roulette_status')
 export const spinRoulette = () => rpc<SpinResult>('spin_roulette')
 export const sendGift = (participationId: string, kind: 'brilho' | 'misterioso') => rpc<string>('send_gift', { p_participation_id: participationId, p_kind: kind })
+// Resultado de um presente já aberto: qualquer pessoa que veja a árvore pode ver (o servidor confere a visibilidade). null = ainda fechado.
+export type GiftResult = { itemName: string | null; itemKind: string | null; itemDescription: string | null; mimos: number | null }
+export async function giftResult(id: string): Promise<GiftResult | null> {
+  const rows = await rpc<{ item_name: string | null; item_kind: string | null; item_description: string | null; mimos: number | null }[]>('gift_result', { p_gift: id })
+  const r = rows?.[0]
+  return r ? { itemName: r.item_name, itemKind: r.item_kind, itemDescription: r.item_description, mimos: r.mimos } : null
+}
 export const openGift = (id: string) => rpc<{ item_id: string | null; name: string | null; mimos: number; converted?: boolean }>('open_gift', { p_gift: id })
 export const claimReferral = (code: string) => rpc<boolean>('claim_referral', { p_code: code })
 export const fetchReferrals = () => rpc<ReferralRow[]>('my_referrals')
