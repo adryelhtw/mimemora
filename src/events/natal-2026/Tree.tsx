@@ -126,9 +126,9 @@ const swag = (t: number, b: number, w: number) => {
   return { y0, hw, pts: [0.08, 0.28, 0.5, 0.72, 0.92].map((k) => ({ x: 150 - hw + 2 * hw * k, y: y0 + 52 * (1 - k) * k })) }
 }
 
-type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; hint?: boolean; giftHint?: boolean; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
+type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
 
-export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, hint = false, giftHint = false, openedIds, ...svg }: Props) {
+export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, ''), p = MODELS[model], u = (s: string) => `url(#${id}${s})`
   const tw = animated ? 'twinkle' : undefined
   const lc = lights ? LIGHTS[lights].colors : p.lights
@@ -189,6 +189,16 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
         <path key={i} d="M0-7 1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8Z" transform={`translate(${x} ${y}) scale(${k})`} fill="#fff8d6" className="twinkle" style={{ animationDelay: `${-i * 0.9}s` }} />
       ))}
       {base && !boxes.length && <Gifts scene={scene} />}   {/* com presentes de verdade no pé da árvore, os enfeites de chão saem para não sobrepor */}
+      {glowStar && (() => {
+        const label = '✦ brilhos mágicos', w = label.length * 4.8 + 10, n = tags ? glows.slice(0, 3).length : 0
+        return (
+          <g transform={`translate(${296 - w} ${22 + n * 18})`} style={{ cursor: 'pointer' }} role="button" tabIndex={0} aria-label="Ver quem enviou Brilhos Mágicos"
+            onClick={glowStar} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); glowStar() } }}>
+            <rect width={w} height="14" rx="7" fill="#0a1a33" fillOpacity=".9" stroke="#f2c46d" strokeOpacity=".7" strokeWidth=".8" />
+            <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{label}</text>
+          </g>
+        )
+      })()}
       {boxes.map((g, i) => {
         const act = onGift ? () => onGift(g) : undefined
         const sender = g.from ? `@${g.from}` : '@oculto'

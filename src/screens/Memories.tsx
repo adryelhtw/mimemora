@@ -9,7 +9,7 @@ import { errText, fetchMemories } from '../lib/api'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
 import { fetchMemoryGifts, openLetter, setMemoryPublic } from '../lib/mimos'
-import { MemoryExtras } from '../components/MemoryExtras'
+import { GlowModal } from '../components/GlowModal'
 
 // Uma memória (somente leitura): a árvore com os enfeites; clicar abre a carta no modal. Nada é gravado depois do fim do evento.
 function MemoryCard({ m, username }: { m: Memory; username: string }) {
@@ -22,6 +22,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
   // Presentes da memória: as caixas ficam no pé da árvore (abertas = dá para ver o que o dono ganhou); o Brilho Mágico fica só como histórico abaixo.
   const [gifts, setGifts] = useState<Gift[]>([])
   const [boxIdx, setBoxIdx] = useState<number | null>(null)
+  const [glowOpen, setGlowOpen] = useState(false)
   const loadGifts = useCallback(() => {
     fetchMemoryGifts(m.participationId)
       .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt }))))
@@ -49,7 +50,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
         <p className="font-display text-2xl text-gold">{m.eventName ?? `Natal ${m.year}`}</p>
         <p className="text-sm text-cream/70">{m.ornaments.length} {m.ornaments.length === 1 ? 'enfeite recebido' : 'enfeites recebidos'}{m.ornaments.length > 0 && ' · toque nos enfeites para ler'}</p>
       </div>
-      <TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint animated={false} onPick={pick} hint className="mx-auto w-full max-w-[320px]" />
+      <TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint glowStar={gifts.some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} animated={false} onPick={pick} hint className="mx-auto w-full max-w-[320px]" />
       <SideSwitch side={side} onSide={setSide} counts={counts} />
 
       <div className="rounded-xl bg-black/20 p-3 text-left text-sm">
@@ -66,7 +67,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
         {isPublic && username && <Link to={`/u/${username}/${m.eventSlug}`} className="mt-2 inline-block font-bold text-gold">ver como seus amigos veem →</Link>}
         {err && <p className="mt-2 font-bold text-gold" role="alert">{err}</p>}
       </div>
-      <MemoryExtras participationId={m.participationId} isOwner />
+      <GlowModal open={glowOpen} onClose={() => setGlowOpen(false)} participationId={m.participationId} ownerName={username} owner />
       <LetterModal list={list} index={idx} onIndex={goTo} onClose={() => setIdx(null)} load={load} />
       <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={username} revealed onOpened={() => loadGifts()} />
     </article>

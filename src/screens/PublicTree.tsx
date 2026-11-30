@@ -21,7 +21,7 @@ import { nowMs } from '../lib/clock'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
 import { readLetter } from '../lib/mimos'
-import { MemoryExtras } from '../components/MemoryExtras'
+import { GlowModal } from '../components/GlowModal'
 
 type State = { s: 'loading' } | { s: 'notfound' } | { s: 'notree'; owner: Profile } | { s: 'ok'; tree: TreeData }
 type Props = { me: Profile | null; eventId: string; event: EventRow; onPlace: PlaceFn; onNotify: (m: string) => void }
@@ -40,6 +40,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const [giftInfo, setGiftInfo] = useState<Gift | null>(null)
   const [letterIdx, setLetterIdx] = useState<number | null>(null)
   const [boxIdx, setBoxIdx] = useState<number | null>(null)
+  const [glowOpen, setGlowOpen] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -130,7 +131,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
         </div>
       ) : t ? (
         <>
-          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
+          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
           <SideSwitch side={side} onSide={setSide} counts={counts} />
           {reader && <p className="text-sm text-gold">Toque nos enfeites para ler as mensagens ✉️</p>}
           {!me && canRead && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ler as mensagens dos enfeites.</p>}
@@ -141,7 +142,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
           {!opened && !isMe && !me && <button className="cta" onClick={() => navigate(`/entrar?next=${encodeURIComponent(pathname)}`)}>Entrar para deixar um enfeite</button>}
           {!opened && !isMe && me && <button className="cta disabled:opacity-60" disabled={done || full} onClick={() => setOpen(true)}>{done ? 'Já enfeitou' : full ? 'Esta árvore já está cheia' : 'Deixar um enfeite'}</button>}
           {!ended && me && !isMe && <SendGiftPanel me={me} tree={t} onSent={load} onNotify={onNotify} boxesOpen={!opened} />}
-          {ended && t.id && <MemoryExtras participationId={t.id} isOwner={isMe} />}
+          {ended && t.id && <GlowModal open={glowOpen} onClose={() => setGlowOpen(false)} participationId={t.id} ownerName={t.owner.username} owner={isMe} />}
           <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
           <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner={isMe} ownerName={t.owner.username} revealed={opened} onOpened={() => { load() }} />
           {!opened && me && <DecorateSheet target={open ? t : null} me={me} onClose={() => setOpen(false)} onPlace={place} />}
