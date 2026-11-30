@@ -38,3 +38,17 @@ profiles · events · participations · contributions (único: participação+re
 - Prévia da home: meta OG/Twitter em index.html apontando para https://www.mimemora.com.br/og.png (public/og.png, 1200x630).
 - api/og.js (/u/:username): usa og.png como imagem padrão quando o perfil não tem cartão/avatar.
 - Domínio canônico: https://www.mimemora.com.br
+
+## Tela de entrada (Login)
+- Parte 1 fixa (src/screens/Login.tsx): logo, frase, "plataforma de eventos que se vivem juntos", 4 etapas (começo, expectativa, revelação, lembrança) e fecho "porque o melhor presente é lembrar de alguém". Não muda entre eventos.
+- Parte 2 (src/events/pitch.tsx, <EventPitch>): cartão do evento atual abaixo do formulário; aparece nas fases live/reveal e some em ended. Nome e data vêm do evento atual (currentEvent.ts).
+- Evento novo: acrescentar uma entrada em PITCHES (src/events/pitch.tsx) com a chave = 1ª parte do slug (ex.: halloween). Sem entrada, o cartão não aparece.
+- Login recebe `phase` (antes recebia `ended`).
+
+## Presente Misterioso (abertura pela árvore) — Etapa 1
+- Sem botão: tocar na caixa do pé da árvore abre a janela (src/components/GiftModal.tsx), com navegação < > entre as caixas.
+- Dono, 1ª abertura (a partir de 25/12): luz saindo da caixa (giftHint, só dono e só até abrir), animação (chacoalha, tampa sai, luz) e revela o prêmio (open_gift sorteia no servidor).
+- Depois de aberta: caixa fica aberta no pé da árvore (sem luz). Qualquer pessoa que veja a árvore toca nela e vê o que o dono ganhou (RPC gift_result, regra de visibilidade = memory_visible).
+- Migração nova: supabase/migrations/20261205000000_resultado_presente_misterioso.sql (rodar no Supabase antes de usar).
+- RevealPanel não tem mais a lista com botão "abrir presente".
+- Pendente (Etapa 2): Memórias com caixas abertas clicáveis (hoje MemoryExtras ainda lista os presentes); Brilho Mágico continua como histórico.
