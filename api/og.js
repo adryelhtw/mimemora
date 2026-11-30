@@ -17,7 +17,9 @@ export default async function handler(req, res) {
   const url = `${origin}/u/${username}`
   const title = p ? `árvore de natal de @${p.username} · mimemora` : 'mimemora'
   const desc = p ? `Deixe um enfeite na árvore de natal de @${p.username}. As mensagens secretas abrem em 25/12.` : 'mimos e memórias para os dias especiais'
-  const image = p?.card_url || (p?.avatar_url?.startsWith('https://') ? p.avatar_url : '')
+  const DEFAULT_IMAGE = 'https://www.mimemora.com.br/og.png'
+  const usingAvatar = !p?.card_url && p?.avatar_url?.startsWith('https://')
+  const image = p?.card_url || (usingAvatar ? p.avatar_url : DEFAULT_IMAGE)
 
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
@@ -26,7 +28,7 @@ export default async function handler(req, res) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="mimemora">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
 ${image ? `<meta property="og:image" content="${esc(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : ''}
-<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:card" content="${usingAvatar ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
 ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
 </head><body><p><a href="${esc(url)}?app=1">${esc(title)}</a></p>
 <script>if(!/bot|crawl|spider|preview|facebookexternalhit|whatsapp|embedly|slurp/i.test(navigator.userAgent))location.replace(${JSON.stringify(`/u/${username}?app=1`)})</script></body></html>`

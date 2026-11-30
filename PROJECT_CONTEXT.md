@@ -32,3 +32,9 @@ profiles · events · participations · contributions (único: participação+re
 - Supabase free pausa por inatividade; e-mail embutido tem limite baixo → SMTP próprio (ex.: Resend).
 - Vercel Hobby: uso não comercial.
 - Instagram: sem publicação direta pela web. Discord: só copiar link.
+
+## Atualização (rodapé + prévia do link)
+- Rodapé (src/App.tsx): linha "© ano mimemora. Todos os direitos reservados." acima do e-mail de contato.
+- Prévia da home: meta OG/Twitter em index.html apontando para https://www.mimemora.com.br/og.png (public/og.png, 1200x630).
+- api/og.js (/u/:username): usa og.png como imagem padrão quando o perfil não tem cartão/avatar.
+- Domínio canônico: https://www.mimemora.com.br

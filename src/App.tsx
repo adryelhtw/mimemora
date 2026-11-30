@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { CONTACT_EMAIL } from './config/app'
+import { APP_NAME, CONTACT_EMAIL } from './config/app'
 import type { Look, TreeData } from './types'
 import { AuthProvider, useAuth } from './lib/auth'
 import { configStatus, configured } from './lib/supabase'
@@ -242,6 +242,7 @@ function AppRoutes() {
       </main>
       {!bare && pathname !== '/perfil' && <AdSlot />}
       <footer className="relative z-0 px-4 pb-28 pt-2 text-center text-[11px] text-cream/35">
+        <p className="mb-1">© {new Date().getFullYear()} {APP_NAME}. Todos os direitos reservados.</p>
         <a href={`mailto:${CONTACT_EMAIL}`} className="transition hover:text-cream/70">{CONTACT_EMAIL}</a>
       </footer>
       {!bare && session && me && (mine || ended) && (
