@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import type { Gift, Profile, TreeData } from '../types'
 import { Sheet } from './ui'
 import { MAX_BOXES } from '../events/natal-2026/Tree'
+import { MAX_ENVELOPES } from '../events/natal-2026/envelopes'
+import { SendEnvelopeSheet } from './EnvelopeSheets'
 import { fetchCatalog, sendGift } from '../lib/mimos'
+import { envelopeRoom } from '../lib/envelopes'
 import type { CatalogItem } from '../lib/mimos'
 import { errText } from '../lib/api'
 import { useMimos } from '../lib/mimosContext'
@@ -21,8 +24,12 @@ export function SendGiftPanel({ me, tree, onSent, onNotify, boxesOpen = true }: 
   const [ask, setAsk] = useState<'brilho' | 'misterioso' | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [envOpen, setEnvOpen] = useState(false)
+  const [room, setRoom] = useState(true)
   useEffect(() => { fetchCatalog().then(setCatalog).catch(() => undefined) }, [])
-  const price = (k: 'brilho' | 'misterioso') => catalog.find((c) => c.id === `gift:${k}`)?.price ?? 0
+  useEffect(() => { if (tree.id) envelopeRoom(tree.id).then(setRoom).catch(() => setRoom(true)) }, [tree.id, tree.envelopes?.length])
+  const sentEnv = !!tree.envelopes?.some((e) => e.from === me.username)
+  const price = (k: 'brilho' | 'misterioso' | 'envelope') => catalog.find((c) => c.id === `gift:${k}`)?.price ?? 0
   const glow = tree.gifts?.find((g) => g.kind === 'brilho' && g.expiresAt && new Date(g.expiresAt).getTime() > nowMs())
   const boxes = tree.gifts?.filter((g) => g.kind === 'misterioso').length ?? 0
   const sentBox = !!tree.gifts?.some((g) => g.kind === 'misterioso' && g.from === me.username)
@@ -55,7 +62,13 @@ export function SendGiftPanel({ me, tree, onSent, onNotify, boxesOpen = true }: 
         {card('misterioso', 'Presente Misterioso', 'Uma caixa no pé da árvore. Só abre na revelação, com surpresa.', sentBox || boxes >= MAX_BOXES || !boxesOpen,
           !boxesOpen ? 'o envio terminou em 25/12' : sentBox ? 'já enviado ✓' : boxes >= MAX_BOXES ? `o pé da árvore está cheio (${boxes}/${MAX_BOXES})` : `${price('misterioso')} mimos · ${boxes}/${MAX_BOXES} caixas`)}
       </div>
-      <p className="text-center text-[11px] text-cream/50">Cada árvore tem um Brilho Mágico por vez e comporta até {MAX_BOXES} presentes misteriosos (um por pessoa).</p>
+      <button onClick={() => { setErr(''); setEnvOpen(true) }} disabled={sentEnv || !room || !boxesOpen} className="card w-full p-3 text-left disabled:opacity-60">
+        <b className="block font-display text-lg">Envelope: envie uma imagem!</b>
+        <span className="text-xs text-cream/75">Um envelope colorido na árvore, com a sua imagem e uma legenda curta. Só abre no dia 25.</span>
+        <span className="mt-1 block text-sm font-bold text-gold">{!boxesOpen ? 'o envio terminou em 25/12' : sentEnv ? 'já enviado ✓' : !room ? 'a árvore já está cheia de envelopes' : `${price('envelope')} mimos`}</span>
+      </button>
+      <SendEnvelopeSheet open={envOpen} onClose={() => setEnvOpen(false)} me={me} tree={tree} price={price('envelope')} onSent={onSent} onNotify={onNotify} />
+      <p className="text-center text-[11px] text-cream/50">Cada árvore tem um Brilho Mágico por vez e comporta até {MAX_BOXES} presentes misteriosos e até {MAX_ENVELOPES} envelopes (um de cada por pessoa).</p>
       <Sheet open={!!ask} onClose={() => setAsk(null)} title={ask ? KIND[ask] : ''}>
         <div className="space-y-3 text-center">
           <p className="text-sm text-cream/85">

@@ -67,3 +67,12 @@ profiles · events · participations · contributions (único: participação+re
 - Aparece só em memória (evento encerrado) e só se a árvore recebeu pelo menos um Brilho Mágico. Memories.tsx e PublicTree.tsx.
 - Clicar abre src/components/GlowModal.tsx: janelinha com quem enviou (avatar, @, quantidade e data do último), via RPC memory_glow_givers (já existente, sem migração nova).
 - src/components/MemoryExtras.tsx removido (as duas listas abaixo da árvore saíram).
+
+## Envelope: "envie uma imagem!" (presente, mesma categoria do Presente Misterioso e do Brilho Mágico)
+- Migração: supabase/migrations/20261206000000_envelopes.sql (rodar no Supabase antes de usar). Cria a tabela envelopes, o bucket PRIVADO `envelopes`, o item gift:envelope (30 mimos, ajustável em `items`) e as funções send_envelope / open_envelope / read_envelope / envelope_room. Também atualiza block_user/count_exchanged.
+- Regras: 1 por pessoa por árvore; máx. 24 por árvore (12 na frente + 12 no verso, ver ENV_CAP/MAX_ENVELOPES em events/natal-2026/envelopes.tsx e o número 24 no SQL). Imagem obrigatória + legenda opcional de até 80 caracteres. 8 cores. Envio até 25/12 00:00 (como o Presente Misterioso).
+- Posição automática, sem buracos: laterais do céu da árvore (colunas esquerda/direita), nunca sobre os enfeites. O @usuário fica no centro do envelope. A fitinha só desce até o último envelope.
+- Abertura: só o dono, só tocando no envelope na árvore (src/components/EnvelopeModal.tsx), a partir de 25/12 00:00, inclusive nas Memórias (a 1ª abertura vale e marca "aberto"). 1ª abertura = animação própria (selo, aba, imagem sobe com brilhos). As setas < > só passam pelos envelopes já abertos.
+- Visibilidade: visitantes só veem os envelopes que o dono já abriu (RLS + memory_visible); o remetente vê o próprio. Imagem e legenda só saem por open_envelope/read_envelope; a imagem vem por URL assinada do bucket privado.
+- Enfeite "Cartinha" (carta) foi trocado por "Azevinho" (a migração converte os já existentes; linhas antigas também renderizam como azevinho).
+- Fora do escopo por enquanto: lembretes agendados do dia 25 e conquistas para envelopes; moderação/denúncia de imagens.

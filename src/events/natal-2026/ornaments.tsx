@@ -7,7 +7,7 @@ export const ORNAMENTS: { id: OrnamentType; name: string }[] = [
   { id: 'presente', name: 'Presente' }, { id: 'bengala', name: 'Bengala' }, { id: 'boneco', name: 'Boneco de neve' }, { id: 'coracao', name: 'Coração' },
   { id: 'biscoito', name: 'Biscoito' }, { id: 'rena', name: 'Rena' }, { id: 'pinguim', name: 'Pinguim' },
   { id: 'anjo', name: 'Anjinho' }, { id: 'floco', name: 'Floco' }, { id: 'pinha', name: 'Pinha' },
-  { id: 'vela', name: 'Vela' }, { id: 'carta', name: 'Cartinha' }, { id: 'caneca', name: 'Chocolate quente' }, { id: 'lua', name: 'Lua sonolenta' },
+  { id: 'vela', name: 'Vela' }, { id: 'azevinho', name: 'Azevinho' }, { id: 'caneca', name: 'Chocolate quente' }, { id: 'lua', name: 'Lua sonolenta' },
 ]
 
 export const starPath = (cx: number, cy: number, R: number, r: number) =>
@@ -174,14 +174,19 @@ const ART: Record<OrnamentType, ReactNode> = {
       <circle cx="20" cy="40.500" r="1.800" fill="#c9172f" />
     </>
   ),
-  carta: (
+  azevinho: (
     <>
       <path d="M20 8V16" stroke={G} strokeWidth="1.2" />
-      <rect x="6" y="16" width="28" height="23" rx="2" fill="#fbf3e4" stroke="#d9c8a0" />
-      <path d="M6 17 20 30 34 17" fill="#f0e3c8" stroke="#d9c8a0" />
-      <rect x="27" y="19" width="5" height="6" fill="#2f6fb5" />
-      <circle cx="20" cy="29" r="5.200" fill="#c9172f" stroke="#a3142f" />
-      <path d="M20 31.500C17.200 29.400 17.800 27.400 19.200 27.400c.5 0 .8.300.8.700 0-.4.300-.7.800-.7 1.400 0 2 2 -.8 4.100Z" fill="#fff" opacity=".9" />
+      {[1, -1].map((k) => (
+        <g key={k} transform={k === 1 ? undefined : 'translate(40 0) scale(-1 1)'}>
+          <path d="M19 31 15 33 14 29.500 9.500 29.500 10.500 26 5 23.500 9.500 21.500 8.500 17.500 13 18.500 15.500 15 17.500 19.500 19 23Z" fill="#1f8a5b" stroke="#146c46" strokeWidth=".8" strokeLinejoin="round" />
+          <path d="M19 30Q12 25 7.500 22.500" stroke="#7fd1a5" strokeWidth=".9" fill="none" strokeLinecap="round" opacity=".8" />
+        </g>
+      ))}
+      <circle cx="15.500" cy="35" r="3.600" fill="#c9172f" stroke="#8f0f22" strokeWidth=".6" />
+      <circle cx="24.500" cy="35" r="3.600" fill="#c9172f" stroke="#8f0f22" strokeWidth=".6" />
+      <circle cx="20" cy="39.500" r="3.800" fill="#d7263d" stroke="#8f0f22" strokeWidth=".6" />
+      <circle cx="14.300" cy="33.800" r="1" fill="#fff" opacity=".65" /><circle cx="23.300" cy="33.800" r="1" fill="#fff" opacity=".65" /><circle cx="18.900" cy="38.300" r="1.100" fill="#fff" opacity=".65" />
     </>
   ),
   caneca: (
@@ -210,7 +215,7 @@ export function OrnamentArt({ type }: { type: OrnamentType }) {
   return (
     <>
       <path d="M20 0v8" stroke={G} strokeWidth="1.2" />
-      {ART[type]}
+      {ART[type] ?? ART.azevinho}   {/* linhas antigas (tipo 'carta') aparecem como azevinho */}
     </>
   )
 }

@@ -18,10 +18,10 @@ export function TreeFlip({ side, animated = true, slots, ...rest }: Props) {
   )
 }
 
-export function SideSwitch({ side, onSide, counts, nudge }: { side: Side; onSide: (s: Side) => void; counts: Record<Side, number>; nudge?: boolean }) {
+export function SideSwitch({ side, onSide, counts, nudge, env }: { side: Side; onSide: (s: Side) => void; counts: Record<Side, number>; nudge?: boolean; env?: Record<Side, number> }) {
   const tab = (s: Side, label: string) => (
     <button key={s} onClick={() => onSide(s)} aria-pressed={side === s} className={`flex-1 rounded-full px-3 py-2 text-sm font-bold ${side === s ? 'bg-gold text-[#3a1500]' : 'text-cream/80'}`}>
-      {label} <span className="opacity-75">· {counts[s]}/{SIDE_CAP}</span>
+      {label} <span className="opacity-75">· {counts[s]}/{SIDE_CAP}{env && env[s] > 0 ? ` · ✉ ${env[s]}` : ''}</span>
     </button>
   )
   return (
