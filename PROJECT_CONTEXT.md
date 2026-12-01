@@ -79,3 +79,11 @@ profiles · events · participations · contributions (único: participação+re
 - Lembrete do dia 25: api/cron.js (job=natal) e a caixa de notificações do site (materialize_notifications) citam os envelopes ainda fechados.
 - Conquistas: Correio de Natal (1 enviado), Carteiro do Natal (5 enviados), Caixa de Correio (1 recebido), Correio Movimentado (5 recebidos). Métricas envelope_sent / envelope_received.
 - Fora do escopo por enquanto: moderação/denúncia de imagens.
+
+## Decorações (categoria da loja) e chão do cenário
+- Migração: supabase/migrations/20261208000000_decoracoes.sql (rodar depois da 20261207). Cria o tipo `decor` na loja (11 itens, 15 a 50 mimos, permanentes), decor_specs (medidas), decorations (posições) e a função save_decor.
+- O cenário ganhou um CHÃO: faixa 300x100 emendada logo abaixo da árvore (src/events/natal-2026/decor.tsx, componente SceneFloor; montagem em src/components/Scenery.tsx). Árvore, enfeites, presentes, brilho e envelopes ficam todos em cima, então decoração nunca encosta neles. O chão só aparece quando há decoração (ou o dono comprou alguma), e fica FORA da parte que gira: aparece dos dois lados.
+- O dono ESCOLHE a posição: toca na decoração e arrasta (src/components/DecorEditor.tsx), com setas para ajuste fino. Posição = pés do item (x 0..300, y 0..100). Regras iguais no cliente (canPlace) e no banco (save_decor): dentro do chão (2 de margem), sem sobreposição (caixa de cada item + 2 de folga), no máximo 10 itens, 1 de cada item, só itens comprados, só enquanto o evento está no ar.
+- Se mudar medidas de um item: atualize decor.tsx E a tabela decor_specs.
+- Editor abre pelo botão "Decorar o cenário" na tela inicial, tocando no chão, ou por /?decorar=1 (link "posicionar" em Meus itens).
+- Fora do escopo: decoração no cartão de compartilhar/imagem OG.

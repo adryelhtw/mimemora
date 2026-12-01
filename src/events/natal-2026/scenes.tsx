@@ -79,20 +79,22 @@ function decor(scene: SceneKey, id: string): ReactNode {
   }
 }
 
-export function SceneBackdrop({ scene, id }: { scene: SceneKey; id: string }) {
+// attached = a base do cenário é reta, porque o chão das decorações (SceneFloor) continua logo abaixo
+const TOP_ROUND = 'M0 400V18Q0 0 18 0H282Q300 0 300 18V400Z'
+export function SceneBackdrop({ scene, id, attached = false }: { scene: SceneKey; id: string; attached?: boolean }) {
   const s = SCENES[scene]
   return (
     <g>
       <defs>
         <linearGradient id={id + 'bg'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={s.bg[0]} /><stop offset="1" stopColor={s.bg[1]} /></linearGradient>
         <linearGradient id={id + 'rb'} x1="0" x2="1"><stop offset="0" stopColor="#5df2c0" /><stop offset=".55" stopColor="#7b6cff" /><stop offset="1" stopColor="#ff7ad9" /></linearGradient>
-        <clipPath id={id + 'cp'}><rect width="300" height="400" rx="18" /></clipPath>
+        <clipPath id={id + 'cp'}>{attached ? <path d={TOP_ROUND} /> : <rect width="300" height="400" rx="18" />}</clipPath>
       </defs>
       <g clipPath={`url(#${id}cp)`}>
         <rect width="300" height="400" fill={`url(#${id}bg)`} />
         {decor(scene, id)}
       </g>
-      <rect width="300" height="400" rx="18" fill="none" stroke="rgba(255,255,255,.14)" />
+      {attached ? <path d="M0 400V18Q0 0 18 0H282Q300 0 300 18V400" fill="none" stroke="rgba(255,255,255,.14)" /> : <rect width="300" height="400" rx="18" fill="none" stroke="rgba(255,255,255,.14)" />}
     </g>
   )
 }

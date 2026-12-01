@@ -4,6 +4,7 @@ import type { LightsKey, Profile, SceneKey, TopperKey, TreeModel } from '../type
 import { Tree } from '../events/natal-2026/Tree'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { EnvelopeIcon } from '../events/natal-2026/envelopes'
+import { DecorIcon } from '../events/natal-2026/decor'
 import { Avatar, Sheet } from '../components/ui'
 import { ProfileFx } from '../components/ProfileFx'
 import { errText } from '../lib/api'
@@ -15,6 +16,7 @@ type Tab = 'loja' | 'itens' | 'extrato' | 'indicacoes'
 const GROUPS: [string, string[], string][] = [
   ['árvores', ['model', 'lights', 'topper', 'scene'], 'usados ao criar a sua árvore de cada evento'],
   ['perfil', ['frame', 'effect'], 'molduras e efeitos para o seu perfil'],
+  ['decorações', ['decor'], 'itens de Natal para você posicionar no chão do seu cenário'],
   ['presentes', ['gift'], 'enviados pelo perfil de um amigo'],
 ]
 const REASONS: Record<string, string> = {
@@ -32,6 +34,7 @@ function Preview({ it, me }: { it: CatalogItem; me: Profile }) {
   if (it.kind === 'scene') return <Tree model="classica" scene={k as SceneKey} backdrop animated={false} base={false} tags={false} className="mx-auto h-24" />
   if (it.kind === 'frame') return <div className="flex h-24 items-center justify-center"><Avatar p={{ ...me, frame: k }} size={56} /></div>
   if (it.kind === 'effect') return <div className="relative isolate h-24 overflow-hidden rounded-xl bg-night-2"><ProfileFx kind={k} /></div>
+  if (it.kind === 'decor') return <div className="flex h-24 items-center justify-center"><DecorIcon itemKey={k} className="h-20" /></div>
   if (k === 'envelope') return <div className="flex h-24 items-center justify-center"><EnvelopeIcon color="rubi" from={me.username} className="h-20" /></div>
   return <div className="flex h-24 items-center justify-center"><OrnamentIcon type={k === 'brilho' ? 'estrela' : 'presente'} className="h-20 w-16" /></div>
 }
@@ -150,6 +153,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
               <div key={o.item_id} className="card flex items-center gap-3 p-3">
                 <div className="w-20 shrink-0"><Preview it={it} me={me} /></div>
                 <div className="min-w-0 flex-1 text-left"><b className="block">{it.name}</b><span className="text-xs text-cream/65">{o.expires_at ? `até ${day(o.expires_at)}` : 'permanente'}</span></div>
+                {it.kind === 'decor' && <Link to="/?decorar=1" className="pill">posicionar</Link>}
                 {cosmetic && <button onClick={() => equip(it.kind as 'frame' | 'effect', on ? '' : it.key)} className={on ? 'rounded-full border border-gold/60 px-3 py-1.5 text-sm font-bold text-gold' : 'pill'}>{on ? 'tirar' : 'usar'}</button>}
               </div>
             )

@@ -1,6 +1,8 @@
 import { supabase } from './supabase'
 import { fetchCosmetics, fetchGifts } from './mimos'
 import { ENVELOPE_COLS, fetchEnvelopes, toEnvelope } from './envelopes'
+import { fetchDecor, toDecor } from './decor'
+import type { DecorRow } from './decor'
 import type { EnvelopeRow } from './envelopes'
 import type { Look, Memory, Ornament, OrnamentType, Profile, Side, TreeData } from '../types'
 
@@ -43,6 +45,10 @@ const MESSAGES: Record<string, string> = {
   envelopes_full: 'Essa árvore já está cheia de envelopes.',
   invalid_color: 'Escolha uma das cores de envelope.',
   invalid_note: 'A legenda pode ter no máximo 80 caracteres.',
+  decor_overlap: 'Esse lugar já está ocupado por outra decoração. Escolha um espaço livre.',
+  decor_bounds: 'A decoração precisa ficar dentro do chão do cenário.',
+  decor_full: 'O cenário só comporta 10 decorações.',
+  invalid_decor: 'Não consegui salvar o cenário. Atualize a página e tente de novo.',
   invalid_side: 'Escolha frente ou verso.',
   invalid_slot: 'Escolha uma posição livre para o envelope.',
   invalid_image: 'Não consegui usar essa imagem. Escolha outra e tente de novo.',
@@ -154,9 +160,10 @@ export async function fetchPublic(username: string, eventId: string): Promise<{ 
   if (e3) throw e3
   const cfg = part.config as Look
   const gifts = await fetchGifts(part.id).catch(() => [])
+  const decor = await fetchDecor(part.id).catch(() => [])
   const envelopes = await fetchEnvelopes(part.id).catch(() => [])   // o banco só devolve os que esta pessoa pode ver
   const ornaments: Ornament[] = ((cs ?? []) as unknown as CRow[]).map((c) => ({ id: c.id, type: c.item_type as OrnamentType, side: c.side as Side, slot: c.slot, from: c.sender?.username ?? '' }))   // '' = remetente oculto (bloqueio)
-  return { owner, tree: { id: part.id, revealedAt: part.revealed_at as string | null, memoryPublic: !!part.memory_public, owner, model: cfg.model, lights: cfg.lights, topper: cfg.topper, scene: cfg.scene, ornaments, gifts, envelopes } }
+  return { owner, tree: { id: part.id, revealedAt: part.revealed_at as string | null, memoryPublic: !!part.memory_public, owner, model: cfg.model, lights: cfg.lights, topper: cfg.topper, scene: cfg.scene, ornaments, gifts, envelopes, decor } }
 }
 
 export async function searchTrees(q: string, eventId: string): Promise<TreeCard[]> {
@@ -178,13 +185,13 @@ export async function placeOrnament(...[participationId, type, message, side, sl
 }
 
 
-type MRow = { id: string; config: Look; memory_public: boolean; events: { name: string; year: number; slug: string }; contributions: { id: string; item_type: string; side: string; slot: number; sender: { username: string } | null }[]; envelopes: EnvelopeRow[] }
+type MRow = { id: string; config: Look; memory_public: boolean; events: { name: string; year: number; slug: string }; contributions: { id: string; item_type: string; side: string; slot: number; sender: { username: string } | null }[]; envelopes: EnvelopeRow[]; decorations: DecorRow[] }
 
 // Memórias de quem está logado: árvores de edições já encerradas. As mensagens são lidas uma a uma (open_letter), nunca em lote.
 export async function fetchMemories(userId: string): Promise<Memory[]> {
   const { data, error } = await supabase
     .from('participations')
-    .select('id,config,memory_public,events!inner(name,year,slug,ends_at),contributions(id,item_type,side,slot,sender:profiles!contributions_sender_id_fkey(username)),envelopes(' + ENVELOPE_COLS + ')')
+    .select('id,config,memory_public,events!inner(name,year,slug,ends_at),contributions(id,item_type,side,slot,sender:profiles!contributions_sender_id_fkey(username)),envelopes(' + ENVELOPE_COLS + '),decorations(item_id,x,y)')
     .eq('user_id', userId)
     .lt('events.ends_at', new Date().toISOString())
     .order('created_at', { ascending: false })
@@ -194,6 +201,7 @@ export async function fetchMemories(userId: string): Promise<Memory[]> {
     year: r.events.year, eventName: r.events.name, model: r.config.model, lights: r.config.lights, topper: r.config.topper, scene: r.config.scene,
     ornaments: r.contributions.map((c) => ({ id: c.id, type: c.item_type as OrnamentType, side: c.side as Side, slot: c.slot, from: c.sender?.username ?? '' })),
     envelopes: (r.envelopes ?? []).map(toEnvelope),
+    decor: (r.decorations ?? []).map(toDecor),
   }))
 }
 

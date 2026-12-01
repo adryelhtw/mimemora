@@ -127,9 +127,9 @@ const swag = (t: number, b: number, w: number) => {
   return { y0, hw, pts: [0.08, 0.28, 0.5, 0.72, 0.92].map((k) => ({ x: 150 - hw + 2 * hw * k, y: y0 + 52 * (1 - k) * k })) }
 }
 
-type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; envSlots?: { free: number[]; onPick: (n: number) => void }; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
+type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; envSlots?: { free: number[]; onPick: (n: number) => void }; attached?: boolean; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
 
-export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
+export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, attached = false, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, ''), p = MODELS[model], u = (s: string) => `url(#${id}${s})`
   const tw = animated ? 'twinkle' : undefined
   const lc = lights ? LIGHTS[lights].colors : p.lights
@@ -150,7 +150,7 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
         <radialGradient id={id + 'au'}><stop offset="0" stopColor="#fff3b0" stopOpacity=".5" /><stop offset=".6" stopColor="#f2c46d" stopOpacity=".18" /><stop offset="1" stopColor="#f2c46d" stopOpacity="0" /></radialGradient>
         <radialGradient id={id + 'og'}><stop offset="0" stopColor="#fff" stopOpacity=".4" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
       </defs>
-      {backdrop && <SceneBackdrop scene={scene} id={id} />}
+      {backdrop && <SceneBackdrop scene={scene} id={id} attached={attached} />}
       <SceneGround scene={scene} />
       {glows.length > 0 && (
         <g pointerEvents="none">
