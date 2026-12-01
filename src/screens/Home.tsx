@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Gift, Ornament, Profile, Side, TreeData } from '../types'
+import type { Envelope, Gift, Ornament, Profile, Side, TreeData } from '../types'
 import { MAX_BOXES, MODELS, SIDE_CAP } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
@@ -10,6 +10,9 @@ import { ShareButton } from '../components/ShareButton'
 import { Roulette } from '../components/Roulette'
 import { LetterModal } from '../components/LetterModal'
 import { GiftModal } from '../components/GiftModal'
+import { EnvelopeModal } from '../components/EnvelopeModal'
+import { EnvelopeInfoSheet } from '../components/EnvelopeSheets'
+import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { RevealPanel } from '../components/RevealPanel'
 import { orderOrnaments, useOwnerLetters } from '../lib/letters'
 import { GiftInfoSheet, GiftsReceived } from '../components/GiftSheets'
@@ -46,6 +49,12 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
   const gifts = useMemo(() => (tree.gifts ?? []).map((g) => (boxOpenedAt[g.id] ? { ...g, openedAt: g.openedAt ?? boxOpenedAt[g.id] } : g)), [tree.gifts, boxOpenedAt])
   const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
   const pickGift = (g: Gift) => { if (g.kind === 'misterioso') { const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) } else setGiftInfo(g) }
+  const [envOpenedAt, setEnvOpenedAt] = useState<Record<string, string>>({})
+  const [envId, setEnvId] = useState<string | null>(null)
+  const [envInfo, setEnvInfo] = useState<Envelope | null>(null)
+  const envelopes = useMemo(() => (tree.envelopes ?? []).map((e) => (envOpenedAt[e.id] ? { ...e, openedAt: e.openedAt ?? envOpenedAt[e.id] } : e)), [tree.envelopes, envOpenedAt])
+  const envList = useMemo(() => layoutEnvelopes(envelopes).filter((e) => e.openedAt || e.id === envId), [envelopes, envId])   // < > só passa pelos já abertos
+  const envLeft = envelopes.filter((e) => !e.openedAt).length
   const [side, setSide] = useState<Side>('frente')
   const [seenBack, setSeenBack] = useState(false)
   const n = tree.ornaments.length, total = SIDE_CAP * 2
@@ -54,14 +63,16 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
   const go = (s: Side) => { setSide(s); if (s === 'verso') setSeenBack(true) }
   const opened = nowMs() >= new Date(event.opens_at).getTime()
   const openLetter = (o: Ornament) => { const i = list.findIndex((x) => x.id === o.id); if (i >= 0) setLetterIdx(i) }
+  const pickEnvelope = (e: Envelope) => { if (e.openedAt || opened) setEnvId(e.id); else setEnvInfo(e) }   // abrir = tocar no envelope na árvore (a partir de 25/12)
+  const goEnvelope = (id: string) => { setEnvId(id); const p = layoutEnvelopes(envelopes).find((x) => x.id === id); if (p) setSide(p.side) }
   const goLetter = (i: number) => { setLetterIdx(i); const o = list[i]; if (o) setSide(o.side) }
   return (
     <>
       <section className="grid items-center gap-6 lg:grid-cols-2">
         <div className="relative">
           <div className="glow" style={{ background: `radial-gradient(closest-side, ${MODELS[tree.model].glow}55, transparent 70%)` }} />
-          <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={gifts} onGift={pickGift} giftHint={opened} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} className="relative mx-auto w-full max-w-[440px]" style={{ maxHeight: '58dvh' }} />
-          <div className="relative mt-3"><SideSwitch side={side} onSide={go} counts={counts} nudge={counts.verso > 0 && !seenBack} /></div>
+          <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={gifts} onGift={pickGift} giftHint={opened} envelopes={envelopes} onEnvelope={pickEnvelope} envHint={opened} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} className="relative mx-auto w-full max-w-[440px]" style={{ maxHeight: '58dvh' }} />
+          <div className="relative mt-3"><SideSwitch side={side} onSide={go} counts={counts} env={countBySide(envelopes)} nudge={counts.verso > 0 && !seenBack} /></div>
           {counts[other] > 0 && (
             <button onClick={() => go(other)} className="card relative mt-3 w-full p-3 text-left">
               <b className="text-gold">{counts[other]} {counts[other] === 1 ? 'enfeite' : 'enfeites'} no {other}</b><br />
@@ -74,7 +85,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
             <p className="font-hand text-2xl leading-none text-gold">{evName()} · @{me.username}</p>
             <h1 className="mt-1 font-display text-3xl leading-tight sm:text-4xl">Cada enfeite guarda um segredo</h1>
           </div>
-          {opened && <RevealPanel tree={tree} eventId={event.id} openedIds={openedIds} onNotify={onNotify} />}
+          {opened && <RevealPanel tree={tree} eventId={event.id} openedIds={openedIds} onNotify={onNotify} envLeft={envLeft} />}
           <Countdown />
           <PhaseBar event={event} />
           {!opened && <ShareButton onClick={onShare} />}
@@ -84,6 +95,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
               {opened ? (n === 0 ? 'Ninguém deixou enfeites nesta edição.' : `${n} ${n === 1 ? 'enfeite recebido' : 'enfeites recebidos'}`) : n === 0 ? 'Sua árvore está esperando o primeiro enfeite. Compartilhe o link!' : `${n} de ${total} lugares ocupados · ${total - n} esperando seus amigos`}
             </p>
           </div>
+          {envelopes.length > 0 && <p className="text-sm text-cream/70">✉ {envelopes.length} {envelopes.length === 1 ? 'envelope recebido' : 'envelopes recebidos'}{opened ? ` · ${envLeft} ainda ${envLeft === 1 ? 'fechado' : 'fechados'}` : ' · abrem em ' + opensDay()}</p>}
           <Roulette />
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm lg:justify-start">
             {!opened && <Link to="/enfeitar" className="font-bold text-gold">Enfeitar a árvore de um amigo →</Link>}
@@ -100,6 +112,8 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
           {pick && <p className="text-xs text-cream/60">Pendurado no {pick.side} da árvore</p>}
         </div>
       </Sheet>
+      <EnvelopeInfoSheet env={envInfo} onClose={() => setEnvInfo(null)} owner ownerName={me.username} canOpen={opened} />
+      <EnvelopeModal list={envList} currentId={envId} onCurrent={goEnvelope} onClose={() => setEnvId(null)} owner ownerName={me.username} canOpen={opened} onOpened={(id, iso) => setEnvOpenedAt((m) => ({ ...m, [id]: iso }))} />
       <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
       <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={loadLetter} />
       <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={me.username} revealed={opened} onOpened={(id) => setBoxOpenedAt((m) => ({ ...m, [id]: new Date().toISOString() }))} />

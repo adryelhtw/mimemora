@@ -7,7 +7,7 @@ import { markRevealSeen } from '../lib/mimos'
 
 // Painel da revelação na própria página inicial: boas-vindas (só até a primeira carta ser aberta), progresso,
 // e conclusão. As cartas abrem clicando nos enfeites da árvore e os presentes misteriosos clicando nas caixas do pé da árvore (janelas, sem trocar de página).
-export function RevealPanel({ tree, eventId, openedIds, onNotify }: { tree: TreeData; eventId: string; openedIds: Set<string>; onNotify: (m: string) => void }) {
+export function RevealPanel({ tree, eventId, openedIds, onNotify, envLeft = 0 }: { tree: TreeData; eventId: string; openedIds: Set<string>; onNotify: (m: string) => void; envLeft?: number }) {
   const { refresh } = useMimos()
   const [done, setDone] = useState(false)
   const [err, setErr] = useState('')
@@ -36,6 +36,7 @@ export function RevealPanel({ tree, eventId, openedIds, onNotify }: { tree: Tree
           </>
         )}
       </div>
+      {envLeft > 0 && <p className="card p-3 text-sm text-cream/85">✉ {envLeft} {envLeft === 1 ? 'envelope esperando' : 'envelopes esperando'} por você nas laterais da árvore. Toque neles para abrir.</p>}
       {err && <p className="text-sm font-bold text-gold" role="alert">{err}</p>}
 
       {!intro && (done

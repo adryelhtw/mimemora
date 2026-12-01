@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import type { Gift, Profile, Side, TreeData } from '../types'
+import type { Envelope, Gift, Profile, Side, TreeData } from '../types'
 import { MAX_BOXES, SIDE_CAP } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { Countdown } from '../events/natal-2026/Countdown'
 import { DecorateSheet } from '../components/DecorateSheet'
 import { LetterModal } from '../components/LetterModal'
 import { GiftModal } from '../components/GiftModal'
+import { EnvelopeModal } from '../components/EnvelopeModal'
+import { EnvelopeInfoSheet } from '../components/EnvelopeSheets'
+import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { BlockSheet } from '../components/BlockSheet'
 import { MusicPlayer } from '../components/MusicPlayer'
 import { FollowStats } from '../components/FollowStats'
@@ -41,6 +44,8 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const [letterIdx, setLetterIdx] = useState<number | null>(null)
   const [boxIdx, setBoxIdx] = useState<number | null>(null)
   const [glowOpen, setGlowOpen] = useState(false)
+  const [envId, setEnvId] = useState<string | null>(null)
+  const [envInfo, setEnvInfo] = useState<Envelope | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -99,6 +104,11 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
   const pickLetter = (o: { id: string }) => { const i = list.findIndex((x) => x.id === o.id); if (i >= 0) setLetterIdx(i) }
   const goLetter = (i: number) => { setLetterIdx(i); const o = list[i]; if (o) setSide(o.side) }
   const readOne = async (o: { id: string }): Promise<LetterData> => ({ body: (await readLetter(o.id)).body, first: false })   // visitante: sempre abertura simples
+  // Envelopes: quem visita só recebe os já abertos pelo dono (o banco filtra); o remetente também enxerga o próprio, ainda fechado.
+  const envs = t?.envelopes ?? []
+  const envList = layoutEnvelopes(envs).filter((e) => e.openedAt || e.id === envId)   // < > só passa pelos já abertos
+  const pickEnvelope = (e: Envelope) => { if (e.openedAt || (isMe && opened)) setEnvId(e.id); else setEnvInfo(e) }
+  const goEnvelope = (id: string) => { setEnvId(id); const p = layoutEnvelopes(envs).find((x) => x.id === id); if (p) setSide(p.side) }
   const place = async (...a: [Parameters<PlaceFn>[1], string, Side, number]) => {
     const e = await onPlace(t?.id ?? '', ...a)
     await load()   // atualiza as posições ocupadas (e mostra o novo enfeite)
@@ -131,8 +141,8 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
         </div>
       ) : t ? (
         <>
-          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
-          <SideSwitch side={side} onSide={setSide} counts={counts} />
+          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} envelopes={me ? envs : []} onEnvelope={me ? pickEnvelope : undefined} envHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
+          <SideSwitch side={side} onSide={setSide} counts={counts} env={me ? countBySide(envs) : undefined} />
           {reader && <p className="text-sm text-gold">Toque nos enfeites para ler as mensagens ✉️</p>}
           {!me && canRead && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ler as mensagens dos enfeites.</p>}
           {ended
@@ -143,6 +153,9 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
           {!opened && !isMe && me && <button className="cta disabled:opacity-60" disabled={done || full} onClick={() => setOpen(true)}>{done ? 'Já enfeitou' : full ? 'Esta árvore já está cheia' : 'Deixar um enfeite'}</button>}
           {!ended && me && !isMe && <SendGiftPanel me={me} tree={t} onSent={load} onNotify={onNotify} boxesOpen={!opened} />}
           {ended && t.id && <GlowModal open={glowOpen} onClose={() => setGlowOpen(false)} participationId={t.id} ownerName={t.owner.username} owner={isMe} />}
+          {!me && envs.length > 0 && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ver os envelopes já abertos.</p>}
+          {me && <EnvelopeInfoSheet env={envInfo} onClose={() => setEnvInfo(null)} owner={isMe} ownerName={t.owner.username} canOpen={opened} />}
+          {me && <EnvelopeModal list={envList} currentId={envId} onCurrent={goEnvelope} onClose={() => setEnvId(null)} owner={isMe} ownerName={t.owner.username} canOpen={isMe && opened} onOpened={() => { load() }} />}
           <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
           <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner={isMe} ownerName={t.owner.username} revealed={opened} onOpened={() => { load() }} />
           {!opened && me && <DecorateSheet target={open ? t : null} me={me} onClose={() => setOpen(false)} onPlace={place} />}

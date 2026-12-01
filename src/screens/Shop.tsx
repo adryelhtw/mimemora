@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { LightsKey, Profile, SceneKey, TopperKey, TreeModel } from '../types'
 import { Tree } from '../events/natal-2026/Tree'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
+import { EnvelopeIcon } from '../events/natal-2026/envelopes'
 import { Avatar, Sheet } from '../components/ui'
 import { ProfileFx } from '../components/ProfileFx'
 import { errText } from '../lib/api'
@@ -19,7 +20,7 @@ const GROUPS: [string, string[], string][] = [
 const REASONS: Record<string, string> = {
   tree_created: 'árvore criada', five_ornaments: '5 pessoas enfeitaram a sua árvore', friend_tree: 'enfeite em árvore de amigo',
   referral_1: 'indicação concluída', referral_2: 'indicação concluída', referral_n: 'indicação concluída', roulette: 'roleta diária',
-  achievement: 'conquista', purchase: 'compra na loja', gift_brilho: 'brilho mágico enviado', gift_misterioso: 'presente misterioso enviado', gift_open: 'presente aberto',
+  achievement: 'conquista', purchase: 'compra na loja', gift_brilho: 'brilho mágico enviado', gift_misterioso: 'presente misterioso enviado', gift_envelope: 'envelope enviado', gift_open: 'presente aberto',
 }
 const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
 
@@ -31,6 +32,7 @@ function Preview({ it, me }: { it: CatalogItem; me: Profile }) {
   if (it.kind === 'scene') return <Tree model="classica" scene={k as SceneKey} backdrop animated={false} base={false} tags={false} className="mx-auto h-24" />
   if (it.kind === 'frame') return <div className="flex h-24 items-center justify-center"><Avatar p={{ ...me, frame: k }} size={56} /></div>
   if (it.kind === 'effect') return <div className="relative isolate h-24 overflow-hidden rounded-xl bg-night-2"><ProfileFx kind={k} /></div>
+  if (k === 'envelope') return <div className="flex h-24 items-center justify-center"><EnvelopeIcon color="rubi" from={me.username} className="h-20" /></div>
   return <div className="flex h-24 items-center justify-center"><OrnamentIcon type={k === 'brilho' ? 'estrela' : 'presente'} className="h-20 w-16" /></div>
 }
 

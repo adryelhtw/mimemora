@@ -15,6 +15,14 @@ const NATAL = {
     { title: 'o Natal chegou 🎄', body: 'as mensagens da sua árvore já podem ser abertas 💌' },
     { title: 'feliz Natal! ✨', body: 'chegou a hora de ler os recados que ficaram guardados 🤫' },
   ],
+  envelopes: [
+    { title: 'o Natal chegou 🎄', body: 'tem envelope esperando por você na sua árvore ✉️' },
+    { title: 'feliz Natal! ✨', body: 'seus envelopes já podem ser abertos. toca neles para ver a imagem que chegou 💌' },
+  ],
+  both: [
+    { title: 'o Natal chegou 🎄', body: 'tem presente e envelope esperando para ser aberto na sua árvore 🎁✉️' },
+    { title: 'feliz Natal! 🎅', body: 'seus presentes e envelopes já podem ser abertos. vem ver o que chegou ✨' },
+  ],
   none: [
     { title: 'o Natal chegou 🎄', body: 'passa por aqui e dá uma olhada na sua árvore ✨' },
   ],
@@ -45,7 +53,7 @@ export default async function handler(req, res) {
       if (!evs || !evs.length) return res.status(200).json({ job, skipped: 'sem evento abrindo hoje' })
       const rows = await db('/rest/v1/rpc/push_targets_natal', { method: 'POST', body: JSON.stringify({ p_event: evs[0].id }) })
       const r = await inBatches(rows || [], 20, (u) => {
-        const m = pick(u.gifts > 0 ? NATAL.gifts : u.ornaments > 0 ? NATAL.ornaments : NATAL.none)
+        const m = pick(u.envelopes > 0 && u.gifts > 0 ? NATAL.both : u.envelopes > 0 ? NATAL.envelopes : u.gifts > 0 ? NATAL.gifts : u.ornaments > 0 ? NATAL.ornaments : NATAL.none)
         return sendToUser(u.user_id, { ...m, url: '/', tag: 'natal' }, 24 * 3600).catch(() => ({ sent: 0 }))
       })
       return res.status(200).json({ job, event: evs[0].slug, users: (rows || []).length, sent: r.reduce((n, x) => n + (x.sent || 0), 0) })

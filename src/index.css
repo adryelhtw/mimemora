@@ -273,3 +273,35 @@ svg[aria-label="mimemora"] path[stroke="#f2c46d"] { stroke: var(--champagne); }
   .gift-beam, .gbox.is-shake, .gbox.is-open .gbox-burst { animation: none !important; }
   .gbox .gbox-lid { transition: none !important; }
 }
+
+/* ----- Envelope: cartões pendurados na árvore ----- */
+.env-sway { transform-box: fill-box; transform-origin: 50% 0; animation: envSway 5.2s ease-in-out infinite; }
+@keyframes envSway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+/* ----- Envelope: abertura especial (selo quebra → aba abre → a imagem sobe com uma chuva de brilhos) ----- */
+.xenv { position: relative; width: 220px; height: 146px; margin: 124px auto 14px; perspective: 800px; cursor: pointer; }
+.xenv.is-bob { animation: xenvBob 2.4s ease-in-out infinite; }
+@keyframes xenvBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.xenv-glow { position: absolute; inset: -46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 150, .6), rgba(255, 226, 150, 0)); opacity: 0; pointer-events: none; }
+.xenv.is-seal .xenv-glow, .xenv.is-open .xenv-glow { animation: xenvGlow 1.6s ease-out both; }
+@keyframes xenvGlow { 0% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; } 100% { opacity: .25; transform: scale(1.15); } }
+.xenv-back { position: absolute; inset: 0; border-radius: 8px; background: var(--es); box-shadow: 0 12px 26px rgba(0, 0, 0, .4); }
+.xenv-photo { position: absolute; left: 16px; right: 16px; top: 10px; height: 116px; box-sizing: border-box; z-index: 1; padding: 6px 6px 18px; border-radius: 3px; background: #fbf3e4; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: transform 1s cubic-bezier(.25, .9, .3, 1.08); overflow: hidden; }
+.xenv-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+.xenv.is-rise .xenv-photo { transform: translateY(-118px) rotate(-3deg) scale(1.1); }
+.xenv-front { position: absolute; inset: 0; z-index: 3; border-radius: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(0, 0, 0, .14)), var(--eb); clip-path: polygon(0 100%, 0 0, 50% 62%, 100% 0, 100% 100%); }
+.xenv-flap { position: absolute; left: 0; right: 0; top: 0; height: 90px; z-index: 4; background: var(--ef); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; transition: transform .6s ease, z-index 0s linear 0s; }
+.xenv.is-open .xenv-flap { transform: rotateX(180deg); z-index: 0; transition: transform .6s ease, z-index 0s linear .3s; }
+.xenv-seal { position: absolute; left: 50%; top: 66px; z-index: 5; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; line-height: 1; color: #ffe9ee; background: radial-gradient(circle at 35% 30%, #ff7384, #b3152d 68%); box-shadow: 0 2px 6px rgba(0, 0, 0, .4), inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.xenv.is-seal .xenv-seal { animation: xenvSeal .5s ease-in both; }
+.xenv.is-open .xenv-seal { display: none; }
+@keyframes xenvSeal { 0% { transform: scale(1); } 30% { transform: scale(1.3) rotate(-10deg); } 100% { transform: scale(.2) rotate(28deg) translateY(-8px); opacity: 0; } }
+.xenv-burst { position: absolute; left: 50%; top: 24px; z-index: 6; pointer-events: none; }
+.xenv-burst i { position: absolute; left: 0; top: 0; font-style: normal; font-size: 15px; line-height: 1; opacity: 0; animation: xenvPop 1.3s ease-out both; }
+@keyframes xenvPop { 0% { opacity: 1; transform: translate(0, 0) scale(.3) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); } }
+.xenv-polaroid { margin: 0 auto; max-width: 300px; padding: 10px 10px 14px; border-radius: 4px; background: #fbf3e4; color: #3a2a14; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); transform: rotate(-1.2deg); }
+.xenv-polaroid img { display: block; width: 100%; max-height: 40dvh; object-fit: contain; background: #e9dfc8; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .xenv-photo, .xenv-flap, .xenv.is-open .xenv-flap { transition: none !important; }
+  .xenv.is-bob, .xenv-glow, .xenv-seal, .xenv-burst i, .env-sway { animation: none !important; }
+}
