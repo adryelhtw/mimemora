@@ -26,19 +26,18 @@ const COL_X = [27, 273]                      // coluna esquerda e direita (centr
 const ROW_Y0 = 88, ROW_DY = 34               // centro da 1ª fileira e distância entre fileiras
 export const ENV_SLOTS: [number, number][] = Array.from({ length: ENV_CAP }, (_, i) => [COL_X[i % 2], ROW_Y0 + ROW_DY * Math.floor(i / 2)])
 
-export type PlacedEnvelope = Envelope & { side: Side; slot: number }
+export type PlacedEnvelope = Envelope
 
-// A posição de cada envelope sai da ORDEM de chegada, sem buracos: o 1º vai para cima à esquerda, o 2º para cima à direita, o 3º abaixo do 1º...
-// Primeiro enche a frente (12), depois o verso. Quem visita só recebe os envelopes já abertos, e eles se reorganizam juntos, sem lacunas.
+// Cada envelope fica no lado e na posição que o remetente escolheu. A ordem de navegação é frente (por posição) e depois verso.
+// Quem visita só recebe os envelopes já abertos; as posições dos outros ficam vazias para essa pessoa.
 export function layoutEnvelopes(list: Envelope[]): PlacedEnvelope[] {
-  return [...list]
-    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || (a.id < b.id ? -1 : 1))
-    .slice(0, MAX_ENVELOPES)
-    .map((e, i) => ({ ...e, side: i < ENV_CAP ? 'frente' : 'verso', slot: i % ENV_CAP }))
+  return list
+    .filter((e) => e.slot >= 0 && e.slot < ENV_CAP)
+    .sort((a, b) => (a.side === b.side ? a.slot - b.slot : a.side === 'frente' ? -1 : 1))
 }
 
 export const countBySide = (list: Envelope[]): Record<Side, number> => {
-  const p = layoutEnvelopes(list)
+  const p = layoutEnvelopes([...list])
   return { frente: p.filter((e) => e.side === 'frente').length, verso: p.filter((e) => e.side === 'verso').length }
 }
 

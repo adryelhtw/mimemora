@@ -1,12 +1,12 @@
 import { supabase } from './supabase'
-import type { Envelope, EnvelopeColor } from '../types'
+import type { Envelope, EnvelopeColor, Side } from '../types'
 
 // Envelope: imagem + legenda curta. A imagem e a legenda só saem do servidor pelas funções open_envelope (dono, 1ª abertura) e
 // read_envelope (quem visita, só depois que o dono abriu). A tabela não deixa ler essas colunas diretamente.
 export const NOTE_MAX = 80
-export const ENVELOPE_COLS = 'id,color,created_at,opened_at,sender:profiles!envelopes_sender_id_fkey(username)'
-export type EnvelopeRow = { id: string; color: string; created_at: string; opened_at: string | null; sender: { username: string } | null }
-export const toEnvelope = (r: EnvelopeRow): Envelope => ({ id: r.id, color: r.color as EnvelopeColor, createdAt: r.created_at, openedAt: r.opened_at, from: r.sender?.username ?? '' })   // '' = remetente oculto (bloqueio)
+export const ENVELOPE_COLS = 'id,color,side,slot,created_at,opened_at,sender:profiles!envelopes_sender_id_fkey(username)'
+export type EnvelopeRow = { id: string; color: string; side: string; slot: number; created_at: string; opened_at: string | null; sender: { username: string } | null }
+export const toEnvelope = (r: EnvelopeRow): Envelope => ({ id: r.id, color: r.color as EnvelopeColor, side: r.side as Side, slot: r.slot, createdAt: r.created_at, openedAt: r.opened_at, from: r.sender?.username ?? '' })   // '' = remetente oculto (bloqueio)
 
 export type EnvelopeContent = { note: string; imagePath: string; sender: string; color: EnvelopeColor; first: boolean; openedAt: string | null }
 type ContentRow = { note: string; image_path: string; sender: string; color: string; first_time: boolean; opened_at: string | null }
@@ -26,8 +26,13 @@ export async function fetchEnvelopes(participationId: string): Promise<Envelope[
 }
 
 export const envelopeRoom = (participationId: string) => rpc<boolean>('envelope_room', { p_participation: participationId })
-export const sendEnvelope = (participationId: string, color: EnvelopeColor, note: string, imagePath: string) =>
-  rpc<string>('send_envelope', { p_participation_id: participationId, p_color: color, p_note: note, p_image_path: imagePath })
+// Posições já ocupadas (inclusive por envelopes ainda fechados): só lado e posição, nada de quem enviou nem do conteúdo.
+export async function envelopeTaken(participationId: string): Promise<{ side: Side; slot: number }[]> {
+  const rows = await rpc<{ side: string; slot: number }[]>('envelope_taken', { p_participation: participationId })
+  return (rows ?? []).map((r) => ({ side: r.side as Side, slot: r.slot }))
+}
+export const sendEnvelope = (participationId: string, color: EnvelopeColor, note: string, imagePath: string, side: Side, slot: number) =>
+  rpc<string>('send_envelope', { p_participation_id: participationId, p_color: color, p_note: note, p_image_path: imagePath, p_side: side, p_slot: slot })
 export const openEnvelope = async (id: string) => toContent(await rpc<ContentRow>('open_envelope', { p_envelope: id }))
 export const readEnvelope = async (id: string) => toContent(await rpc<ContentRow>('read_envelope', { p_envelope: id }))
 

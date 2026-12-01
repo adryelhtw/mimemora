@@ -43,6 +43,8 @@ const MESSAGES: Record<string, string> = {
   envelopes_full: 'Essa árvore já está cheia de envelopes.',
   invalid_color: 'Escolha uma das cores de envelope.',
   invalid_note: 'A legenda pode ter no máximo 80 caracteres.',
+  invalid_side: 'Escolha frente ou verso.',
+  invalid_slot: 'Escolha uma posição livre para o envelope.',
   invalid_image: 'Não consegui usar essa imagem. Escolha outra e tente de novo.',
   image_unavailable: 'Não consegui carregar a imagem agora.',
   envelope_not_found: 'Esse envelope não existe mais.',

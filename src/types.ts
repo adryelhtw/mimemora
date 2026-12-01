@@ -14,7 +14,7 @@ export type Look = { model: TreeModel; lights: LightsKey; topper: TopperKey; sce
 export type Gift = { id: string; kind: 'brilho' | 'misterioso'; from: string; createdAt: string; expiresAt: string | null; openedAt: string | null }
 // Envelope: presente da mesma categoria do Brilho Mágico e do Presente Misterioso. Traz uma imagem e uma legenda curta, que só existem no servidor até o dono abrir.
 export type EnvelopeColor = 'rubi' | 'ouro' | 'esmeralda' | 'safira' | 'rosa' | 'ametista' | 'marfim' | 'prata'
-export type Envelope = { id: string; from: string; color: EnvelopeColor; createdAt: string; openedAt: string | null }
+export type Envelope = { id: string; from: string; color: EnvelopeColor; side: Side; slot: number; createdAt: string; openedAt: string | null }
 export type Profile = { id?: string; username: string; name: string; hue: number; photo?: string; music?: string; frame?: string; effect?: string; about?: string; favoriteDate?: string }
 // A mensagem nunca vem junto com o enfeite: ela só é buscada, carta por carta, pelas funções open_letter / read_letter (o servidor confere a permissão).
 export type Side = 'frente' | 'verso'

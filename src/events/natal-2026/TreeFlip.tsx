@@ -6,13 +6,13 @@ import { SIDE_CAP, Tree } from './Tree'
 type Props = Omit<ComponentProps<typeof Tree>, 'side'> & { side: Side }
 
 // A mesma árvore (mesmo modelo, luzes e topo) girando entre frente e verso.
-export function TreeFlip({ side, animated = true, slots, ...rest }: Props) {
+export function TreeFlip({ side, animated = true, slots, envSlots, ...rest }: Props) {
   const back = side === 'verso'
   return (
     <div className="flip">
       <div className={`flip-in ${back ? 'back' : ''}`}>
-        <div className="face" aria-hidden={back}><Tree {...rest} side="frente" animated={animated && !back} slots={back ? undefined : slots} /></div>
-        <div className="face verso" aria-hidden={!back}><Tree {...rest} side="verso" animated={animated && back} slots={back ? slots : undefined} /></div>
+        <div className="face" aria-hidden={back}><Tree {...rest} side="frente" animated={animated && !back} slots={back ? undefined : slots} envSlots={back ? undefined : envSlots} /></div>
+        <div className="face verso" aria-hidden={!back}><Tree {...rest} side="verso" animated={animated && back} slots={back ? slots : undefined} envSlots={back ? envSlots : undefined} /></div>
       </div>
     </div>
   )

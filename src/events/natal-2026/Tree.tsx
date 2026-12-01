@@ -127,9 +127,9 @@ const swag = (t: number, b: number, w: number) => {
   return { y0, hw, pts: [0.08, 0.28, 0.5, 0.72, 0.92].map((k) => ({ x: 150 - hw + 2 * hw * k, y: y0 + 52 * (1 - k) * k })) }
 }
 
-type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
+type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; envSlots?: { free: number[]; onPick: (n: number) => void }; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
 
-export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
+export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, ''), p = MODELS[model], u = (s: string) => `url(#${id}${s})`
   const tw = animated ? 'twinkle' : undefined
   const lc = lights ? LIGHTS[lights].colors : p.lights
@@ -201,6 +201,17 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
           </g>
         )
       })()}
+      {envSlots?.free.map((n) => {
+        const [x, y] = ENV_SLOTS[n], pickIt = () => envSlots.onPick(n)
+        return (
+          <g key={'es' + n} role="button" tabIndex={0} aria-label={`Posição livre de envelope ${n + 1}`} style={{ cursor: 'pointer' }} onClick={pickIt}
+            onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickIt() } }}>
+            <rect x={x - ENV_W / 2 - 3} y={y - ENV_H / 2 - 3} width={ENV_W + 6} height={ENV_H + 6} fill="transparent" />
+            <rect x={x - ENV_W / 2} y={y - ENV_H / 2} width={ENV_W} height={ENV_H} rx="3" fill="rgba(255,255,255,.12)" stroke="#f2c46d" strokeWidth="1.500" strokeDasharray="3.500 3.500" className={animated ? 'slot' : undefined} />
+            <path d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`} stroke="#f2c46d" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        )
+      })}
       {placed.length > 0 && (
         <g>
           {[0, 1].map((col) => {
