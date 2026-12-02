@@ -10,6 +10,7 @@ import { GiftModal } from '../components/GiftModal'
 import { EnvelopeModal } from '../components/EnvelopeModal'
 import { EnvelopeInfoSheet } from '../components/EnvelopeSheets'
 import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
+import { Scenery } from '../components/Scenery'
 import { BlockSheet } from '../components/BlockSheet'
 import { MusicPlayer } from '../components/MusicPlayer'
 import { FollowStats } from '../components/FollowStats'
@@ -141,7 +142,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
         </div>
       ) : t ? (
         <>
-          <div className="relative"><div className="glow" /><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} envelopes={me ? envs : []} onEnvelope={me ? pickEnvelope : undefined} envHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} className="relative mx-auto w-full max-w-[380px]" /></div>
+          <div className="relative"><div className="glow" /><Scenery scene={t.scene} decor={t.decor ?? []} show={(t.decor ?? []).length > 0} maxW={380}><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} envelopes={me ? envs : []} onEnvelope={me ? pickEnvelope : undefined} envHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} attached={(t.decor ?? []).length > 0} className="relative w-full" /></Scenery></div>
           <SideSwitch side={side} onSide={setSide} counts={counts} env={me ? countBySide(envs) : undefined} />
           {reader && <p className="text-sm text-gold">Toque nos enfeites para ler as mensagens ✉️</p>}
           {!me && canRead && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ler as mensagens dos enfeites.</p>}

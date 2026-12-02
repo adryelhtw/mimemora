@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { Envelope, Gift, Ornament, Profile, Side, TreeData } from '../types'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { Decor, Envelope, Gift, Ornament, Profile, Side, TreeData } from '../types'
 import { MAX_BOXES, MODELS, SIDE_CAP } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
@@ -14,6 +14,10 @@ import { EnvelopeModal } from '../components/EnvelopeModal'
 import { EnvelopeInfoSheet } from '../components/EnvelopeSheets'
 import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { RevealPanel } from '../components/RevealPanel'
+import { Scenery } from '../components/Scenery'
+import { DecorEditor } from '../components/DecorEditor'
+import { MAX_DECOR } from '../events/natal-2026/decor'
+import { fetchOwnedDecor } from '../lib/decor'
 import { orderOrnaments, useOwnerLetters } from '../lib/letters'
 import { GiftInfoSheet, GiftsReceived } from '../components/GiftSheets'
 import type { EventRow } from '../lib/api'
@@ -49,6 +53,15 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
   const gifts = useMemo(() => (tree.gifts ?? []).map((g) => (boxOpenedAt[g.id] ? { ...g, openedAt: g.openedAt ?? boxOpenedAt[g.id] } : g)), [tree.gifts, boxOpenedAt])
   const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
   const pickGift = (g: Gift) => { if (g.kind === 'misterioso') { const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) } else setGiftInfo(g) }
+  // Decorações do cenário (chão abaixo da árvore): só o dono posiciona; a posição é escolhida por ele
+  const [params, setParams] = useSearchParams()
+  const [decorSaved, setDecorSaved] = useState<Decor[] | null>(null)
+  const decor = decorSaved ?? tree.decor ?? []
+  const [ownedDecor, setOwnedDecor] = useState<string[]>([])
+  const [decorOpen, setDecorOpen] = useState(false)
+  useEffect(() => { if (me.id) fetchOwnedDecor(me.id).then(setOwnedDecor).catch(() => undefined) }, [me.id])
+  useEffect(() => { if (params.get('decorar') && ownedDecor.length) { setDecorOpen(true); setParams({}, { replace: true }) } }, [params, ownedDecor.length, setParams])
+  const showFloor = decor.length > 0 || ownedDecor.length > 0
   const [envOpenedAt, setEnvOpenedAt] = useState<Record<string, string>>({})
   const [envId, setEnvId] = useState<string | null>(null)
   const [envInfo, setEnvInfo] = useState<Envelope | null>(null)
@@ -71,7 +84,10 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
       <section className="grid items-center gap-6 lg:grid-cols-2">
         <div className="relative">
           <div className="glow" style={{ background: `radial-gradient(closest-side, ${MODELS[tree.model].glow}55, transparent 70%)` }} />
-          <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={gifts} onGift={pickGift} giftHint={opened} envelopes={envelopes} onEnvelope={pickEnvelope} envHint={opened} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} className="relative mx-auto w-full max-w-[440px]" style={{ maxHeight: '58dvh' }} />
+          <Scenery scene={tree.scene} decor={decor} show={showFloor} maxW={440} vh={58} onFloor={ownedDecor.length ? () => setDecorOpen(true) : undefined} emptyHint="Toque para decorar o chão">
+            <TreeFlip side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} backdrop ornaments={tree.ornaments} gifts={gifts} onGift={pickGift} giftHint={opened} envelopes={envelopes} onEnvelope={pickEnvelope} envHint={opened} onPick={opened ? openLetter : setPick} hint={opened} openedIds={openedIds} attached={showFloor} className="relative w-full" />
+          </Scenery>
+          {ownedDecor.length > 0 && <button onClick={() => setDecorOpen(true)} className="relative mt-3 w-full rounded-full border border-gold/50 px-4 py-2 text-sm font-bold text-gold">🎄 Decorar o cenário · {decor.length}/{MAX_DECOR}</button>}
           <div className="relative mt-3"><SideSwitch side={side} onSide={go} counts={counts} env={countBySide(envelopes)} nudge={counts.verso > 0 && !seenBack} /></div>
           {counts[other] > 0 && (
             <button onClick={() => go(other)} className="card relative mt-3 w-full p-3 text-left">
@@ -112,6 +128,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
           {pick && <p className="text-xs text-cream/60">Pendurado no {pick.side} da árvore</p>}
         </div>
       </Sheet>
+      <DecorEditor open={decorOpen} onClose={() => setDecorOpen(false)} tree={tree} decor={decor} owned={ownedDecor} onSaved={setDecorSaved} onNotify={onNotify} />
       <EnvelopeInfoSheet env={envInfo} onClose={() => setEnvInfo(null)} owner ownerName={me.username} canOpen={opened} />
       <EnvelopeModal list={envList} currentId={envId} onCurrent={goEnvelope} onClose={() => setEnvId(null)} owner ownerName={me.username} canOpen={opened} onOpened={(id, iso) => setEnvOpenedAt((m) => ({ ...m, [id]: iso }))} />
       <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />

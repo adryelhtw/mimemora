@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { LightsKey, Profile, SceneKey, TopperKey, TreeModel } from '../types'
 import { Tree } from '../events/natal-2026/Tree'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { EnvelopeIcon } from '../events/natal-2026/envelopes'
+import { DecorIcon } from '../events/natal-2026/decor'
 import { Avatar, Sheet } from '../components/ui'
 import { ProfileFx } from '../components/ProfileFx'
 import { errText } from '../lib/api'
@@ -15,6 +17,7 @@ type Tab = 'loja' | 'itens' | 'extrato' | 'indicacoes'
 const GROUPS: [string, string[], string][] = [
   ['árvores', ['model', 'lights', 'topper', 'scene'], 'usados ao criar a sua árvore de cada evento'],
   ['perfil', ['frame', 'effect'], 'molduras e efeitos para o seu perfil'],
+  ['decorações', ['decor'], 'itens de Natal para você posicionar no chão do seu cenário'],
   ['presentes', ['gift'], 'enviados pelo perfil de um amigo'],
 ]
 const REASONS: Record<string, string> = {
@@ -32,6 +35,7 @@ function Preview({ it, me }: { it: CatalogItem; me: Profile }) {
   if (it.kind === 'scene') return <Tree model="classica" scene={k as SceneKey} backdrop animated={false} base={false} tags={false} className="mx-auto h-24" />
   if (it.kind === 'frame') return <div className="flex h-24 items-center justify-center"><Avatar p={{ ...me, frame: k }} size={56} /></div>
   if (it.kind === 'effect') return <div className="relative isolate h-24 overflow-hidden rounded-xl bg-night-2"><ProfileFx kind={k} /></div>
+  if (it.kind === 'decor') return <div className="flex h-24 items-center justify-center"><DecorIcon itemKey={k} className="h-20" /></div>
   if (k === 'envelope') return <div className="flex h-24 items-center justify-center"><EnvelopeIcon color="rubi" from={me.username} className="h-20" /></div>
   return <div className="flex h-24 items-center justify-center"><OrnamentIcon type={k === 'brilho' ? 'estrela' : 'presente'} className="h-20 w-16" /></div>
 }
@@ -51,6 +55,8 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const [err, setErr] = useState('')
   const [copied, setCopied] = useState(false)
   const myId = me.id ?? ''
+  const [openSec, setOpenSec] = useState<Record<string, boolean>>({})   // seções expandidas (tudo começa recolhido para a página não ficar enorme)
+  const toggleSec = (k: string) => setOpenSec((o) => ({ ...o, [k]: !o[k] }))
 
   const reload = useCallback(() => {
     fetchInventory(myId).then(setInv).catch(() => undefined)
@@ -81,6 +87,20 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   )
   const dur = (it: CatalogItem) => (it.duration_days ? `dura ${it.duration_days} dias` : 'permanente')
 
+  // Seção que expande e recolhe: cabeçalho com o nome da categoria, quantos itens tem e uma setinha
+  const section = (id: string, title: string, sub: string, count: number, body: ReactNode) => {
+    const open = !!openSec[id]
+    return (
+      <section key={id} className="card overflow-hidden">
+        <button onClick={() => toggleSec(id)} aria-expanded={open} aria-controls={`sec-${id}`} className="flex w-full items-center justify-between gap-3 p-3 text-left">
+          <span className="min-w-0"><span className="block font-display text-xl">{title} <span className="text-sm font-bold text-gold">· {count}</span></span><span className="block text-xs text-cream/60">{sub}</span></span>
+          <svg viewBox="0 0 24 24" className={`h-5 w-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        {open && <div id={`sec-${id}`} className="border-t border-white/10 p-3">{body}</div>}
+      </section>
+    )
+  }
+
   const card = (it: CatalogItem) => {
     const mine = owned.has(it.id), short = (balance ?? 0) < it.price
     return (
@@ -91,7 +111,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
         <p className="text-[11px] text-cream/60">{it.tier === 'exclusivo' ? 'exclusivo · ' : ''}{it.kind === 'gift' ? 'presente' : dur(it)}{it.available_until ? ` · à venda até ${day(it.available_until)}` : ''}{it.min_event_year ? ` · usável a partir do Natal ${it.min_event_year}` : ''}</p>
         {it.kind === 'gift' ? <p className="text-sm font-bold text-gold">{it.price} mimos · envie pelo perfil de um amigo</p>
           : mine ? <p className="text-sm font-bold text-gold">já é seu ✓</p>
-          : it.tier === 'exclusivo' ? <p className="text-sm text-cream/70">só em campanhas e presentes</p>
+          : it.tier === 'exclusivo' ? <p className="text-sm text-cream/70">só na roleta, em presentes e conquistas</p>
           : <button className="pill justify-center disabled:opacity-60" disabled={short} onClick={() => { setErr(''); setBuying(it) }}>{short ? `faltam ${it.price - (balance ?? 0)} mimos` : `comprar · ${it.price} mimos`}</button>}
       </div>
     )
@@ -127,12 +147,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
           {!catalog && !err && <p className="text-center text-cream/70">Carregando…</p>}
           {GROUPS.map(([title, kinds, sub]) => {
             const list = (catalog ?? []).filter((c) => kinds.includes(c.kind))
-            return list.length ? (
-              <div key={title} className="space-y-2">
-                <div><h2 className="font-display text-xl">{title}</h2><p className="text-xs text-cream/60">{sub}</p></div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{list.map(card)}</div>
-              </div>
-            ) : null
+            return list.length ? section('loja:' + title, title, sub, list.length, <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{list.map(card)}</div>) : null
           })}
           <p className="text-center text-xs text-cream/50">Tudo o que não aparece aqui continua gratuito para todos.</p>
         </div>
@@ -141,18 +156,27 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
       {tab === 'itens' && (
         <div className="space-y-2">
           {!inv.length && <p className="card p-6 text-center text-cream/70">Você ainda não tem itens especiais. Visite a loja ou gire a roleta!</p>}
-          {inv.map((o) => {
-            const it = catalog?.find((c) => c.id === o.item_id)
-            if (!it) return null
-            const cosmetic = it.kind === 'frame' || it.kind === 'effect'
-            const on = cosmetic && eq[it.kind as 'frame' | 'effect'] === it.key
-            return (
-              <div key={o.item_id} className="card flex items-center gap-3 p-3">
-                <div className="w-20 shrink-0"><Preview it={it} me={me} /></div>
-                <div className="min-w-0 flex-1 text-left"><b className="block">{it.name}</b><span className="text-xs text-cream/65">{o.expires_at ? `até ${day(o.expires_at)}` : 'permanente'}</span></div>
-                {cosmetic && <button onClick={() => equip(it.kind as 'frame' | 'effect', on ? '' : it.key)} className={on ? 'rounded-full border border-gold/60 px-3 py-1.5 text-sm font-bold text-gold' : 'pill'}>{on ? 'tirar' : 'usar'}</button>}
+          {GROUPS.map(([title, kinds, sub]) => {
+            const mine = inv.filter((o) => { const it = catalog?.find((c) => c.id === o.item_id); return !!it && kinds.includes(it.kind) })
+            if (!mine.length) return null
+            return section('itens:' + title, title, sub, mine.length, (
+              <div className="space-y-2">
+                {mine.map((o) => {
+                  const it = catalog?.find((c) => c.id === o.item_id)
+                  if (!it) return null
+                  const cosmetic = it.kind === 'frame' || it.kind === 'effect'
+                  const on = cosmetic && eq[it.kind as 'frame' | 'effect'] === it.key
+                  return (
+                    <div key={o.item_id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
+                      <div className="w-20 shrink-0"><Preview it={it} me={me} /></div>
+                      <div className="min-w-0 flex-1 text-left"><b className="block">{it.name}</b><span className="text-xs text-cream/65">{it.kind === 'decor' ? 'some do inventário quando o evento termina, se estiver no cenário · ' : ''}{o.expires_at ? `até ${day(o.expires_at)}` : 'permanente'}</span></div>
+                      {it.kind === 'decor' && <Link to="/?decorar=1" className="pill">posicionar</Link>}
+                      {cosmetic && <button onClick={() => equip(it.kind as 'frame' | 'effect', on ? '' : it.key)} className={on ? 'rounded-full border border-gold/60 px-3 py-1.5 text-sm font-bold text-gold' : 'pill'}>{on ? 'tirar' : 'usar'}</button>}
+                    </div>
+                  )
+                })}
               </div>
-            )
+            ))
           })}
         </div>
       )}

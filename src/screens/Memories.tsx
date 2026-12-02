@@ -7,6 +7,7 @@ import { LetterModal } from '../components/LetterModal'
 import { GiftModal } from '../components/GiftModal'
 import { EnvelopeModal } from '../components/EnvelopeModal'
 import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
+import { Scenery } from '../components/Scenery'
 import { errText, fetchMemories } from '../lib/api'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
@@ -34,7 +35,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
   const goEnvelope = (id: string) => { setEnvId(id); const p = layoutEnvelopes(envelopes).find((x) => x.id === id); if (p) setSide(p.side) }
   const loadGifts = useCallback(() => {
     fetchMemoryGifts(m.participationId)
-      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt }))))
+      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt, color: g.color }))))
       .catch(() => undefined)
   }, [m.participationId])
   useEffect(() => { loadGifts() }, [loadGifts])
@@ -59,7 +60,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
         <p className="font-display text-2xl text-gold">{m.eventName ?? `Natal ${m.year}`}</p>
         <p className="text-sm text-cream/70">{m.ornaments.length} {m.ornaments.length === 1 ? 'enfeite recebido' : 'enfeites recebidos'}{m.ornaments.length > 0 && ' · toque nos enfeites para ler'}</p>
       </div>
-      <TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint envelopes={envelopes} onEnvelope={pickEnvelope} envHint glowStar={gifts.some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} animated={false} onPick={pick} hint className="mx-auto w-full max-w-[320px]" />
+      <Scenery scene={m.scene} decor={m.decor ?? []} show={(m.decor ?? []).length > 0} maxW={320}><TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint envelopes={envelopes} onEnvelope={pickEnvelope} envHint glowStar={gifts.some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} animated={false} onPick={pick} hint attached={(m.decor ?? []).length > 0} className="w-full" /></Scenery>
       <SideSwitch side={side} onSide={setSide} counts={counts} env={countBySide(envelopes)} />
 
       <div className="rounded-xl bg-black/20 p-3 text-left text-sm">

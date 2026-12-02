@@ -79,3 +79,20 @@ profiles · events · participations · contributions (único: participação+re
 - Lembrete do dia 25: api/cron.js (job=natal) e a caixa de notificações do site (materialize_notifications) citam os envelopes ainda fechados.
 - Conquistas: Correio de Natal (1 enviado), Carteiro do Natal (5 enviados), Caixa de Correio (1 recebido), Correio Movimentado (5 recebidos). Métricas envelope_sent / envelope_received.
 - Fora do escopo por enquanto: moderação/denúncia de imagens.
+
+## Decorações (categoria da loja) e chão do cenário
+- Migração: supabase/migrations/20261208000000_decoracoes.sql (rodar depois da 20261207). Cria o tipo `decor` na loja (11 itens, 15 a 50 mimos, permanentes), decor_specs (medidas), decorations (posições) e a função save_decor.
+- O cenário ganhou um CHÃO: faixa 300x100 emendada logo abaixo da árvore (src/events/natal-2026/decor.tsx, componente SceneFloor; montagem em src/components/Scenery.tsx). Árvore, enfeites, presentes, brilho e envelopes ficam todos em cima, então decoração nunca encosta neles. O chão só aparece quando há decoração (ou o dono comprou alguma), e fica FORA da parte que gira: aparece dos dois lados.
+- O dono ESCOLHE a posição: toca na decoração e arrasta (src/components/DecorEditor.tsx), com setas para ajuste fino. Posição = pés do item (x 0..300, y 0..100). Regras iguais no cliente (canPlace) e no banco (save_decor): dentro do chão (2 de margem), sem sobreposição (caixa de cada item + 2 de folga), no máximo 10 itens, 1 de cada item, só itens comprados, só enquanto o evento está no ar.
+- Se mudar medidas de um item: atualize decor.tsx E a tabela decor_specs.
+- Editor abre pelo botão "Decorar o cenário" na tela inicial, tocando no chão, ou por /?decorar=1 (link "posicionar" em Meus itens).
+- Fora do escopo: decoração no cartão de compartilhar/imagem OG.
+
+## Ajustes pós-decorações (migração 20261209000000_ajustes_decoracoes_presentes.sql)
+- Bloquear/desbloquear: Envelope e Presente Misterioso voltam a poder ser enviados. A causa era a referência repetida no extrato de mimos (ledger unique user_id+reason+ref): agora cada envio tem a sua referência (id do envelope / carimbo de hora no presente).
+- Presente Misterioso: cor da caixa escolhida pelo remetente (8 cores, coluna gifts.color; send_gift(uuid, text, text); memory_gifts devolve a cor). Sem cor = cor do cenário.
+- Decorações: edição livre até events.ends_at (01/01); depois disso save_decor recusa. Em 01/01 settle_decor() tira do inventário as decorações que estavam no cenário (uma vez por evento; chamada no fetchInventory). O cenário continua nas memórias.
+- Exclusivas (tier exclusivo, não vendidas): Papai Noel, Rena, Trenó. Todas as 11 decorações entram na roleta (roulette_prizes) e no Presente Misterioso (gift_rewards).
+- Conquistas: Cenário Decorado (1 colocada, 10 mimos), Colecionador de Natal (5 diferentes, 25 mimos + Trenó), Cenário Completo (10 num cenário, 40 mimos + Papai Noel), Vila do Papai Noel (secreta: Papai Noel + Rena + Trenó juntos, 100 mimos).
+- Loja e Meus itens: categorias em seções que expandem e recolhem (começam recolhidas).
+- Página de eventos: "Em breve" mostra só dia e mês (sem ano).

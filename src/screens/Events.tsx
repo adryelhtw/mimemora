@@ -5,6 +5,9 @@ import { Tree } from '../events/natal-2026/Tree'
 import { Countdown } from '../events/natal-2026/Countdown'
 import { evName } from '../lib/currentEvent'
 
+// "em breve" mostra só o dia e o mês: tira o ano do nome (Páscoa 2027) e da data (28 de março de 2027)
+const noYear = (t: string) => t.replace(/\s+de\s+20\d{2}\b/g, '').replace(/\s+20\d{2}\b/g, '').trim()
+
 export function Events({ tree, ended = false }: { tree: TreeData | null; ended?: boolean }) {
   // Depois do encerramento o Natal 2026 não aparece como evento ativo (só nas Memórias) e nenhum evento futuro é anunciado.
   if (ended || !tree) {
@@ -40,8 +43,8 @@ export function Events({ tree, ended = false }: { tree: TreeData | null; ended?:
         {upcoming.map((e) => (
           <article key={e.slug} className="rounded-3xl p-4 text-white [text-shadow:0_1px_3px_rgba(0,0,0,.6)]" style={{ background: `linear-gradient(180deg, rgba(6,15,35,.25) 0%, rgba(6,15,35,.9) 55%), linear-gradient(135deg,${e.from},${e.to})` }}>
             <div className="text-3xl" aria-hidden="true">{e.emoji}</div>
-            <h3 className="font-display text-lg leading-tight">{e.name}</h3>
-            <p className="text-xs font-bold text-gold">{e.when}</p>
+            <h3 className="font-display text-lg leading-tight">{noYear(e.name)}</h3>
+            <p className="text-xs font-bold text-gold">{noYear(e.when)}</p>
             <p className="mt-2 text-sm text-cream">{e.blurb}</p>
           </article>
         ))}
