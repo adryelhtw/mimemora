@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Envelope, Gift, Memory, Ornament, Side } from '../types'
-import { MAX_BOXES, Tree } from '../events/natal-2026/Tree'
+import { Tree, orderBoxes } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { LetterModal } from '../components/LetterModal'
 import { GiftModal } from '../components/GiftModal'
 import { EnvelopeModal } from '../components/EnvelopeModal'
 import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { Scenery } from '../components/Scenery'
+import { TreeDownloadButton } from '../components/TreeImage'
 import { errText, fetchMemories } from '../lib/api'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
@@ -35,11 +36,11 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
   const goEnvelope = (id: string) => { setEnvId(id); const p = layoutEnvelopes(envelopes).find((x) => x.id === id); if (p) setSide(p.side) }
   const loadGifts = useCallback(() => {
     fetchMemoryGifts(m.participationId)
-      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt, color: g.color }))))
+      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt, color: g.color, slot: g.slot }))))
       .catch(() => undefined)
   }, [m.participationId])
   useEffect(() => { loadGifts() }, [loadGifts])
-  const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
+  const boxes = useMemo(() => orderBoxes(gifts), [gifts])
   const pickGift = (g: Gift) => { if (g.kind !== 'misterioso') return; const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) }
   const counts: Record<Side, number> = { frente: m.ornaments.filter((o) => o.side === 'frente').length, verso: m.ornaments.filter((o) => o.side === 'verso').length }
   const pick = (o: Ornament) => { const i = list.findIndex((x) => x.id === o.id); if (i >= 0) setIdx(i) }
@@ -62,6 +63,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
       </div>
       <Scenery scene={m.scene} decor={m.decor ?? []} show={(m.decor ?? []).length > 0} maxW={320}><TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint envelopes={envelopes} onEnvelope={pickEnvelope} envHint glowStar={gifts.some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} animated={false} onPick={pick} hint attached={(m.decor ?? []).length > 0} className="w-full" /></Scenery>
       <SideSwitch side={side} onSide={setSide} counts={counts} env={countBySide(envelopes)} />
+      <TreeDownloadButton username={username} side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} ornaments={m.ornaments} gifts={gifts} envelopes={envelopes} decor={m.decor} />
 
       <div className="rounded-xl bg-black/20 p-3 text-left text-sm">
         <div className="flex items-center justify-between gap-3">

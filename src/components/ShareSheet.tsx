@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { LightsKey, Ornament, SceneKey, TopperKey, TreeModel } from '../types'
+import type { CardProps } from './ShareCard'
 import { Icon } from './Icons'
 import { Sheet } from './ui'
 import { ShareCardSvg, cardBlob, saveBlob } from './ShareCard'
 import type { Fmt } from './ShareCard'
 
-type Props = { username: string; model: TreeModel; lights?: LightsKey; topper?: TopperKey; scene?: SceneKey; ornaments: Ornament[] }
+type Props = CardProps
 const DEFAULT_MSG = 'Deixe um enfeite na minha árvore de Natal 🎄 Eu só abro as mensagens no dia 25!'
 
 export function ShareSheet({ open, onClose, ...rest }: Props & { open: boolean; onClose: () => void }) {
@@ -37,7 +37,7 @@ function Body(props: Props) {
     })
     return () => { alive = false }
     // A árvore é atualizada por modelo/enfeites; esses valores definem a arte compartilhada.
-  }, [props.username, props.model, props.lights, props.topper, props.scene, props.ornaments])
+  }, [props.username, props.model, props.lights, props.topper, props.scene, props.ornaments, props.gifts, props.envelopes, props.decor])
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); flash('Link copiado! Agora é só colar na conversa.') }

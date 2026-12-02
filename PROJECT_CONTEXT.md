@@ -96,3 +96,12 @@ profiles · events · participations · contributions (único: participação+re
 - Conquistas: Cenário Decorado (1 colocada, 10 mimos), Colecionador de Natal (5 diferentes, 25 mimos + Trenó), Cenário Completo (10 num cenário, 40 mimos + Papai Noel), Vila do Papai Noel (secreta: Papai Noel + Rena + Trenó juntos, 100 mimos).
 - Loja e Meus itens: categorias em seções que expandem e recolhem (começam recolhidas).
 - Página de eventos: "Em breve" mostra só dia e mês (sem ano).
+
+## Ajustes de dezembro (migração 20261210000000_envelopes_visiveis_presente_posicao_mimemora_x.sql)
+- Envelope visível para todos: a policy segue a regra dos presentes (quem vê a árvore vê o envelope fechado com o @). Imagem/legenda continuam só via open_envelope/read_envelope. Visitante sem login toca e vê só a janelinha de informação.
+- Presente Misterioso com posição escolhida: gifts.slot (0 a 4, índice de BOX_X em Tree.tsx), 2º passo no GiftSheets (prop boxSlots da Tree). send_gift(uuid, text, text, int). Navegação das caixas ordenada da esquerda p/ direita (orderBoxes).
+- Selo do @ do Brilho Mágico e etiqueta "✦ brilhos mágicos": agora embaixo, centralizados (GLOW_TAG_Y em Tree.tsx), iguais na árvore e nas memórias.
+- Imagens de compartilhamento (link/post/story) refeitas na identidade atual (ShareCard.tsx) e com a cena completa; fontes embutidas por lib/svgImage.ts. Chave v2 em App.tsx reenvia o cartão de cada pessoa uma vez, quando ela abre o site.
+- Botão "Baixar imagem da árvore" (TreeImage.tsx) em Home, PublicTree e Memórias: PNG da face visível com tudo (enfeites, presentes, envelopes, brilho, decorações).
+- @mimemora: coração automático (mimemora_heart): nº 7 frente, depois nº 7 verso, depois nº 8 frente... Trigger em participations + mimemora_heart_backfill() para as existentes. Exige a conta com username exatamente 'mimemora'.
+- Loja: pop-up discreto (XFollowGift.tsx) para seguir @mimemoraapp no X, com adiamento de 7/21/60 dias e linha fixa para voltar. Resgate = toque (não há como confirmar o seguir sem API paga do X). RPC claim_x_follow() entrega decor:almofada (exclusiva, permanente, não "gasta" em settle_decor).

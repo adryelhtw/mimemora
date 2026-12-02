@@ -1,8 +1,8 @@
 import { supabase } from './supabase'
 import { cardBlob } from '../components/ShareCard'
-import type { LightsKey, Ornament, SceneKey, TopperKey, TreeModel } from '../types'
+import type { CardProps } from '../components/ShareCard'
 
-type CardArgs = { username: string; model: TreeModel; lights?: LightsKey; topper?: TopperKey; scene?: SceneKey; ornaments: Ornament[] }
+type CardArgs = CardProps
 
 // Gera a imagem da árvore (a mesma da prévia de compartilhamento) e publica no Storage.
 // O link /u/username usa essa imagem na prévia do WhatsApp, X, Telegram etc. (ver api/og.js).

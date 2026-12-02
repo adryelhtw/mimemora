@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Decor, Envelope, Gift, Ornament, Profile, Side, TreeData } from '../types'
-import { MAX_BOXES, MODELS, SIDE_CAP } from '../events/natal-2026/Tree'
+import { MODELS, SIDE_CAP, orderBoxes } from '../events/natal-2026/Tree'
 import { SideSwitch, TreeFlip } from '../events/natal-2026/TreeFlip'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { Countdown } from '../events/natal-2026/Countdown'
@@ -15,6 +15,7 @@ import { EnvelopeInfoSheet } from '../components/EnvelopeSheets'
 import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { RevealPanel } from '../components/RevealPanel'
 import { Scenery } from '../components/Scenery'
+import { TreeDownloadButton } from '../components/TreeImage'
 import { DecorEditor } from '../components/DecorEditor'
 import { MAX_DECOR } from '../events/natal-2026/decor'
 import { fetchOwnedDecor } from '../lib/decor'
@@ -51,7 +52,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
   const [boxIdx, setBoxIdx] = useState<number | null>(null)
   const [boxOpenedAt, setBoxOpenedAt] = useState<Record<string, string>>({})
   const gifts = useMemo(() => (tree.gifts ?? []).map((g) => (boxOpenedAt[g.id] ? { ...g, openedAt: g.openedAt ?? boxOpenedAt[g.id] } : g)), [tree.gifts, boxOpenedAt])
-  const boxes = useMemo(() => gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES), [gifts])
+  const boxes = useMemo(() => orderBoxes(gifts), [gifts])
   const pickGift = (g: Gift) => { if (g.kind === 'misterioso') { const i = boxes.findIndex((x) => x.id === g.id); if (i >= 0) setBoxIdx(i) } else setGiftInfo(g) }
   // Decorações do cenário (chão abaixo da árvore): só o dono posiciona; a posição é escolhida por ele
   const [params, setParams] = useSearchParams()
@@ -89,6 +90,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
           </Scenery>
           {ownedDecor.length > 0 && <button onClick={() => setDecorOpen(true)} className="relative mt-3 w-full rounded-full border border-gold/50 px-4 py-2 text-sm font-bold text-gold">🎄 Decorar o cenário · {decor.length}/{MAX_DECOR}</button>}
           <div className="relative mt-3"><SideSwitch side={side} onSide={go} counts={counts} env={countBySide(envelopes)} nudge={counts.verso > 0 && !seenBack} /></div>
+          <div className="relative mt-3"><TreeDownloadButton username={me.username} side={side} model={tree.model} lights={tree.lights} topper={tree.topper} scene={tree.scene} ornaments={tree.ornaments} gifts={gifts} envelopes={envelopes} decor={decor} /></div>
           {counts[other] > 0 && (
             <button onClick={() => go(other)} className="card relative mt-3 w-full p-3 text-left">
               <b className="text-gold">{counts[other]} {counts[other] === 1 ? 'enfeite' : 'enfeites'} no {other}</b><br />

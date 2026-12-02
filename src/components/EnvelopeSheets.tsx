@@ -136,7 +136,7 @@ export function SendEnvelopeSheet({ open, onClose, me, tree, price, onSent, onNo
 }
 
 // Envelope que ainda não dá para ver: do dono, antes do dia 25; ou do remetente, esperando o dono abrir.
-export function EnvelopeInfoSheet({ env, onClose, owner, ownerName, canOpen }: { env: Envelope | null; onClose: () => void; owner: boolean; ownerName: string; canOpen: boolean }) {
+export function EnvelopeInfoSheet({ env, onClose, owner, ownerName, canOpen, sender = true, loggedIn = true }: { env: Envelope | null; onClose: () => void; owner: boolean; ownerName: string; canOpen: boolean; sender?: boolean; loggedIn?: boolean }) {
   return (
     <Sheet open={!!env} onClose={onClose} title="Envelope">
       {env && (
@@ -144,7 +144,9 @@ export function EnvelopeInfoSheet({ env, onClose, owner, ownerName, canOpen }: {
           <EnvelopeIcon color={env.color} from={env.from} className="mx-auto h-24" />
           {owner
             ? <p className="text-cream/85">{canOpen ? 'Toque no envelope na árvore para abrir.' : `Um envelope de @${env.from} chegou. A imagem só pode ser vista a partir de ${opensDay()}, às 00:00 (horário de Brasília).`}</p>
-            : <p className="text-cream/85">Este é o seu envelope para @{ownerName}. {canOpen ? `Ele aparece para os outros visitantes assim que @${ownerName} abrir.` : `Ele só abre em ${opensDay()}, e só @${ownerName} abre.`}</p>}
+            : sender
+              ? <p className="text-cream/85">Este é o seu envelope para @{ownerName}. {canOpen ? `Ele aparece para os outros visitantes assim que @${ownerName} abrir.` : `Ele só abre em ${opensDay()}, e só @${ownerName} abre.`}</p>
+              : <p className="text-cream/85">{env.from ? `Envelope de @${env.from}` : 'Envelope de alguém'} na árvore de @{ownerName}. {env.openedAt ? (loggedIn ? `@${ownerName} já abriu este envelope.` : `@${ownerName} já abriu este envelope. Entre na sua conta para ver a imagem.`) : `A imagem é surpresa: só abre em ${opensDay()}, e só @${ownerName} abre. Depois disso, quem visitar a árvore também vê.`}</p>}
         </div>
       )}
     </Sheet>

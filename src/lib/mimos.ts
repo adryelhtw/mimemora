@@ -10,7 +10,7 @@ export type RouletteStatus = { can_spin: boolean; next_at: string; last: SpinRes
 export type AchievementRow = { id: string; event_kind: string | null; name: string | null; description: string | null; icon: string; secret: boolean; unlocked: boolean; unlocked_at: string | null; progress: number | null; target: number | null; reward_mimos: number | null; featured_rank: number | null }
 export type ReferralRow = { username: string; display_name: string | null; avatar_url: string | null; completed: boolean; created_at: string }
 export type RewardRule = { code: string; amount: number; description: string }
-export type MemoryGift = { id: string; kind: 'brilho' | 'misterioso'; sender: string; createdAt: string; expiresAt: string | null; openedAt: string | null; rewardLabel: string | null; rewardMimos: number | null; isOwner: boolean; color: EnvelopeColor | null }
+export type MemoryGift = { id: string; kind: 'brilho' | 'misterioso'; sender: string; createdAt: string; expiresAt: string | null; openedAt: string | null; rewardLabel: string | null; rewardMimos: number | null; isOwner: boolean; color: EnvelopeColor | null; slot: number | null }
 export type GlowGiver = { username: string; displayName: string | null; avatarUrl: string | null; total: number; firstAt: string; lastAt: string }
 export type LetterResult = { body: string; first_time?: boolean; revealed_at?: string | null }
 
@@ -52,7 +52,8 @@ export const buyItem = (id: string) => rpc<{ item: string; expires_at: string | 
 export const equipItem = (kind: 'frame' | 'effect', key: string) => rpc<void>('equip_item', { p_kind: kind, p_key: key })
 export const rouletteStatus = () => rpc<RouletteStatus>('roulette_status')
 export const spinRoulette = () => rpc<SpinResult>('spin_roulette')
-export const sendGift = (participationId: string, kind: 'brilho' | 'misterioso', color?: EnvelopeColor) => rpc<string>('send_gift', { p_participation_id: participationId, p_kind: kind, p_color: kind === 'misterioso' ? color ?? null : null })
+export const sendGift = (participationId: string, kind: 'brilho' | 'misterioso', color?: EnvelopeColor, slot?: number) =>
+  rpc<string>('send_gift', { p_participation_id: participationId, p_kind: kind, p_color: kind === 'misterioso' ? color ?? null : null, p_slot: kind === 'misterioso' ? slot ?? null : null })
 // Resultado de um presente já aberto: qualquer pessoa que veja a árvore pode ver (o servidor confere a visibilidade). null = ainda fechado.
 export type GiftResult = { itemName: string | null; itemKind: string | null; itemDescription: string | null; mimos: number | null }
 export async function giftResult(id: string): Promise<GiftResult | null> {
@@ -72,18 +73,18 @@ export async function fetchCosmetics(userId: string): Promise<{ frame: string | 
   return rows?.[0] ?? { frame: null, effect: null }
 }
 
-type GiftRow = { id: string; kind: 'brilho' | 'misterioso'; color: string | null; created_at: string; expires_at: string | null; opened_at: string | null; sender: { username: string } | null }
+type GiftRow = { id: string; kind: 'brilho' | 'misterioso'; color: string | null; slot: number | null; created_at: string; expires_at: string | null; opened_at: string | null; sender: { username: string } | null }
 export async function fetchGifts(participationId: string): Promise<Gift[]> {
-  const { data, error } = await supabase.from('gifts').select('id,kind,color,created_at,expires_at,opened_at,sender:profiles!gifts_sender_id_fkey(username)').eq('participation_id', participationId).order('created_at')
+  const { data, error } = await supabase.from('gifts').select('id,kind,color,slot,created_at,expires_at,opened_at,sender:profiles!gifts_sender_id_fkey(username)').eq('participation_id', participationId).order('created_at')
   if (error) throw error
-  return ((data ?? []) as unknown as GiftRow[]).map((g) => ({ id: g.id, kind: g.kind, from: g.sender?.username ?? '', createdAt: g.created_at, expiresAt: g.expires_at, openedAt: g.opened_at, color: (g.color as EnvelopeColor | null) ?? null }))
+  return ((data ?? []) as unknown as GiftRow[]).map((g) => ({ id: g.id, kind: g.kind, from: g.sender?.username ?? '', createdAt: g.created_at, expiresAt: g.expires_at, openedAt: g.opened_at, color: (g.color as EnvelopeColor | null) ?? null, slot: g.slot ?? null }))
 }
 
 // Memórias: presentes recebidos e quem enviou Brilho Mágico (registros reais de public.gifts; o servidor confere a privacidade da memória).
-type MemoryGiftRow = { id: string; kind: 'brilho' | 'misterioso'; sender: string; created_at: string; expires_at: string | null; opened_at: string | null; reward_label: string | null; reward_mimos: number | null; is_owner: boolean; color: string | null }
+type MemoryGiftRow = { id: string; kind: 'brilho' | 'misterioso'; sender: string; created_at: string; expires_at: string | null; opened_at: string | null; reward_label: string | null; reward_mimos: number | null; is_owner: boolean; color: string | null; slot: number | null }
 export async function fetchMemoryGifts(participationId: string): Promise<MemoryGift[]> {
   const rows = await rpc<MemoryGiftRow[]>('memory_gifts', { p_participation: participationId })
-  return (rows ?? []).map((g) => ({ id: g.id, kind: g.kind, sender: g.sender, createdAt: g.created_at, expiresAt: g.expires_at, openedAt: g.opened_at, rewardLabel: g.reward_label, rewardMimos: g.reward_mimos, isOwner: g.is_owner, color: (g.color as EnvelopeColor | null) ?? null}))
+  return (rows ?? []).map((g) => ({ id: g.id, kind: g.kind, sender: g.sender, createdAt: g.created_at, expiresAt: g.expires_at, openedAt: g.opened_at, rewardLabel: g.reward_label, rewardMimos: g.reward_mimos, isOwner: g.is_owner, color: (g.color as EnvelopeColor | null) ?? null, slot: g.slot ?? null }))
 }
 type GlowRow = { username: string; display_name: string | null; avatar_url: string | null; total: number; first_at: string; last_at: string }
 export async function fetchGlowGivers(participationId: string): Promise<GlowGiver[]> {
@@ -105,3 +106,6 @@ export async function fetchOpenedIds(eventId: string): Promise<Set<string>> {
 
 export const fetchAchievementCount = (userId: string) => rpc<number>('achievement_count', { p_user: userId })
 export const setFeaturedAchievements = (ids: string[]) => rpc<void>('set_featured_achievements', { p_ids: ids })
+
+// Almofada de coração: resgate de quem seguiu @mimemoraapp no X. true = entregou agora; false = a pessoa já tinha resgatado.
+export const claimXFollow = () => rpc<boolean>('claim_x_follow')

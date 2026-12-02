@@ -50,7 +50,7 @@ const MESSAGES: Record<string, string> = {
   decor_full: 'O cenário só comporta 10 decorações.',
   invalid_decor: 'Não consegui salvar o cenário. Atualize a página e tente de novo.',
   invalid_side: 'Escolha frente ou verso.',
-  invalid_slot: 'Escolha uma posição livre para o envelope.',
+  invalid_slot: 'Escolha uma posição livre.',
   invalid_image: 'Não consegui usar essa imagem. Escolha outra e tente de novo.',
   image_unavailable: 'Não consegui carregar a imagem agora.',
   envelope_not_found: 'Esse envelope não existe mais.',

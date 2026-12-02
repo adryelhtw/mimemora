@@ -11,7 +11,7 @@ export type TopperKey = 'estrela' | 'laco' | 'floco' | 'anjo' | 'lua' | 'coroa'
 export type SceneKey = 'neve' | 'lareira' | 'floresta' | 'aurora' | 'praia' | 'doces'
 export type Look = { model: TreeModel; lights: LightsKey; topper: TopperKey; scene: SceneKey }
 
-export type Gift = { id: string; kind: 'brilho' | 'misterioso'; from: string; createdAt: string; expiresAt: string | null; openedAt: string | null; color?: EnvelopeColor | null }   // color = cor da caixa do Presente Misterioso (null = cor do cenário)
+export type Gift = { id: string; kind: 'brilho' | 'misterioso'; from: string; createdAt: string; expiresAt: string | null; openedAt: string | null; color?: EnvelopeColor | null; slot?: number | null }   // color = cor da caixa do Presente Misterioso (null = cor do cenário); slot = posição da caixa no pé da árvore (0 a 4, escolhida por quem enviou)
 // Envelope: presente da mesma categoria do Brilho Mágico e do Presente Misterioso. Traz uma imagem e uma legenda curta, que só existem no servidor até o dono abrir.
 export type EnvelopeColor = 'rubi' | 'ouro' | 'esmeralda' | 'safira' | 'rosa' | 'ametista' | 'marfim' | 'prata'
 export type Envelope = { id: string; from: string; color: EnvelopeColor; side: Side; slot: number; createdAt: string; openedAt: string | null }

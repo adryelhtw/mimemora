@@ -96,6 +96,13 @@ const AURA_SPARKS: [number, number, number][] = [[24, 60, 1], [276, 90, 0.9], [1
 const BOX_X = [150, 112, 188, 74, 226]
 export const MAX_BOXES = BOX_X.length   // presentes misteriosos que cabem no pé da árvore
 export const BOX_COLORS = ['#c9172f', '#2f6fb5', '#1f8a5b', '#8b5fd6', '#e0a82e']
+// Posição de cada caixa no pé da árvore: o remetente escolhe o número (0 a 4). Para navegar nas janelas, as caixas seguem a ordem da esquerda para a direita.
+export const boxCenterX = (slot: number) => BOX_X[slot] ?? BOX_X[0]
+export const orderBoxes = (gifts: Gift[]): Gift[] =>
+  gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES).sort((a, b) => boxCenterX(a.slot ?? 0) - boxCenterX(b.slot ?? 0))
+// Selo do @ de quem enviou o Brilho Mágico (e a etiqueta "✦ brilhos mágicos" das memórias): sempre embaixo, no centro, logo abaixo do chão da árvore.
+// Antes ficava no canto de cima, por cima do fio dos envelopes, e parecia fazer parte deles.
+export const GLOW_TAG_Y = 383
 const SPARKLES: [number, number, number][] = [[44, 112, 1], [258, 160, 0.8], [38, 262, 0.9], [264, 304, 0.7]]
 
 const tierPath = (t: number, b: number, w: number, edge: Pal['edge']) => {
@@ -127,9 +134,9 @@ const swag = (t: number, b: number, w: number) => {
   return { y0, hw, pts: [0.08, 0.28, 0.5, 0.72, 0.92].map((k) => ({ x: 150 - hw + 2 * hw * k, y: y0 + 52 * (1 - k) * k })) }
 }
 
-type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; envSlots?: { free: number[]; onPick: (n: number) => void }; attached?: boolean; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
+type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) => void; animated?: boolean; base?: boolean; sealed?: boolean; lights?: LightsKey; topper?: TopperKey; side?: Side; scene?: SceneKey; backdrop?: boolean; tags?: boolean; gifts?: Gift[]; onGift?: (g: Gift) => void; envelopes?: Envelope[]; onEnvelope?: (e: Envelope) => void; envHint?: boolean; envSlots?: { free: number[]; onPick: (n: number) => void }; boxSlots?: { free: number[]; onPick: (n: number) => void }; attached?: boolean; hint?: boolean; giftHint?: boolean; glowStar?: () => void; openedIds?: Set<string>; slots?: { free: number[]; onPick: (n: number) => void } } & SVGProps<SVGSVGElement>
 
-export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, attached = false, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
+export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, boxSlots, attached = false, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, ''), p = MODELS[model], u = (s: string) => `url(#${id}${s})`
   const tw = animated ? 'twinkle' : undefined
   const lc = lights ? LIGHTS[lights].colors : p.lights
@@ -192,9 +199,9 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
       ))}
       {base && !boxes.length && <Gifts scene={scene} />}   {/* com presentes de verdade no pé da árvore, os enfeites de chão saem para não sobrepor */}
       {glowStar && (() => {
-        const label = '✦ brilhos mágicos', w = label.length * 4.8 + 10, n = tags ? glows.slice(0, 3).length : 0
+        const label = '✦ brilhos mágicos', w = label.length * 4.8 + 10
         return (
-          <g transform={`translate(${296 - w} ${22 + n * 18})`} style={{ cursor: 'pointer' }} role="button" tabIndex={0} aria-label="Ver quem enviou Brilhos Mágicos"
+          <g transform={`translate(${150 - w / 2} ${GLOW_TAG_Y})`} style={{ cursor: 'pointer' }} role="button" tabIndex={0} aria-label="Ver quem enviou Brilhos Mágicos"
             onClick={glowStar} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); glowStar() } }}>
             <rect width={w} height="14" rx="7" fill="#0a1a33" fillOpacity=".9" stroke="#f2c46d" strokeOpacity=".7" strokeWidth=".8" />
             <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{label}</text>
@@ -243,13 +250,24 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
           })}
         </g>
       )}
+      {boxSlots?.free.map((n) => {
+        const x = boxCenterX(n) - 15, pickBox = () => boxSlots.onPick(n)
+        return (
+          <g key={'bs' + n} role="button" tabIndex={0} aria-label={`Posição livre de presente ${n + 1}`} style={{ cursor: 'pointer' }} onClick={pickBox}
+            onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickBox() } }}>
+            <rect x={x - 3} y={351} width={36} height={30} fill="transparent" />
+            <rect x={x} y={354} width={30} height={24} rx="2" fill="rgba(255,255,255,.12)" stroke="#f2c46d" strokeWidth="1.500" strokeDasharray="3.500 3.500" className={animated ? 'slot' : undefined} />
+            <path d={`M${x + 10} 366H${x + 20}M${x + 15} 361V371`} stroke="#f2c46d" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        )
+      })}
       {boxes.map((g, i) => {
         const act = onGift ? () => onGift(g) : undefined
         const sender = g.from ? `@${g.from}` : '@oculto'
         const shortSender = sender.length > 7 ? `${sender.slice(0, 6)}…` : sender
         const isOpened = !!g.openedAt, color = boxColor(g.color) ?? BOX_COLORS[i % BOX_COLORS.length], ribbon = boxRibbon(g.color)
         return (
-          <g key={g.id} transform={`translate(${BOX_X[i] - 15} 354)`} style={{ cursor: act ? 'pointer' : undefined }} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
+          <g key={g.id} transform={`translate(${boxCenterX(g.slot ?? i) - 15} 354)`} style={{ cursor: act ? 'pointer' : undefined }} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
             aria-label={`Presente misterioso de ${g.from ? '@' + g.from : 'alguém'}${isOpened ? ' (aberto)' : ''}`} onClick={act} onKeyDown={act ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act() } } : undefined}>
             {giftHint && !isOpened && (
               <g className={animated ? 'gift-beam' : undefined} pointerEvents="none" aria-hidden="true">
@@ -280,10 +298,10 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
           </g>
         )
       })}
-      {tags && glows.slice(0, 3).map((g, i) => {
+      {tags && glows.slice(0, 1).map((g) => {   // só existe um Brilho Mágico ativo por vez em cada árvore
         const label = `✦ ${g.from ? '@' + g.from : 'oculto'}`, w = label.length * 4.8 + 10
         return (
-          <g key={g.id} transform={`translate(${296 - w} ${22 + i * 18})`} style={{ cursor: onGift ? 'pointer' : undefined }} onClick={onGift ? () => onGift(g) : undefined}>
+          <g key={g.id} transform={`translate(${150 - w / 2} ${GLOW_TAG_Y})`} style={{ cursor: onGift ? 'pointer' : undefined }} onClick={onGift ? () => onGift(g) : undefined}>
             <rect width={w} height="14" rx="7" fill="#0a1a33" fillOpacity=".9" stroke="#f2c46d" strokeOpacity=".7" strokeWidth=".8" />
             <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{label}</text>
           </g>

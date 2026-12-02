@@ -142,11 +142,11 @@ function AppRoutes() {
   // Mantém a imagem de compartilhamento (prévia do link) atualizada com a árvore e os enfeites recebidos.
   useEffect(() => {
     if (!db?.id || !username || !mine) return
-    const key = `${mine.model}|${mine.lights}|${mine.topper}|${mine.scene}|${mine.ornaments.map((o) => o.id).sort().join(',')}`
+    const key = `v2|${mine.model}|${mine.lights}|${mine.topper}|${mine.scene}|${mine.ornaments.map((o) => o.id).sort().join(',')}|g:${(mine.gifts ?? []).map((g) => `${g.id}${g.openedAt ? 'o' : ''}`).sort().join(',')}|e:${(mine.envelopes ?? []).map((e) => `${e.id}${e.openedAt ? 'o' : ''}`).sort().join(',')}|d:${(mine.decor ?? []).map((d) => `${d.item}@${d.x},${d.y}`).sort().join(',')}`   // v2 = design novo: reenvia a imagem uma vez para todo mundo
     const ls = `card-key:${db.id}`
     try { if (localStorage.getItem(ls) === key) return } catch { /* ok */ }
     const t = setTimeout(() => {
-      publishCard(db.id, { username, model: mine.model, lights: mine.lights, topper: mine.topper, scene: mine.scene, ornaments: mine.ornaments }, db.card_url)
+      publishCard(db.id, { username, model: mine.model, lights: mine.lights, topper: mine.topper, scene: mine.scene, ornaments: mine.ornaments, gifts: mine.gifts, envelopes: mine.envelopes, decor: mine.decor }, db.card_url)
         .then(() => { try { localStorage.setItem(ls, key) } catch { /* ok */ } })
         .catch(() => undefined)
     }, 2000)
@@ -255,7 +255,7 @@ function AppRoutes() {
         </nav>
       )}
       <Toast msg={toast} />
-      {me && mine && live && <ShareSheet open={share} onClose={() => setShare(false)} username={me.username} model={mine.model} lights={mine.lights} topper={mine.topper} scene={mine.scene} ornaments={mine.ornaments} />}
+      {me && mine && live && <ShareSheet open={share} onClose={() => setShare(false)} username={me.username} model={mine.model} lights={mine.lights} topper={mine.topper} scene={mine.scene} ornaments={mine.ornaments} gifts={mine.gifts} envelopes={mine.envelopes} decor={mine.decor} />}
     </>
   )
 }

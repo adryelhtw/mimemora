@@ -8,6 +8,7 @@ import { EnvelopeIcon } from '../events/natal-2026/envelopes'
 import { DecorIcon } from '../events/natal-2026/decor'
 import { Avatar, Sheet } from '../components/ui'
 import { ProfileFx } from '../components/ProfileFx'
+import { XFollowGift, X_USER } from '../components/XFollowGift'
 import { errText } from '../lib/api'
 import { useMimos } from '../lib/mimosContext'
 import { buyItem, equipItem, fetchCatalog, fetchCosmetics, fetchInventory, fetchLedger, fetchReferrals, fetchRewardRules } from '../lib/mimos'
@@ -46,6 +47,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const [tab, setTab] = useState<Tab>((params.get('aba') as Tab) || 'loja')
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null)
   const [inv, setInv] = useState<OwnedItem[]>([])
+  const [invReady, setInvReady] = useState(false)   // só convida a seguir no X depois de saber o que a pessoa já tem
   const [eq, setEq] = useState<{ frame: string | null; effect: string | null }>({ frame: null, effect: null })
   const [ledger, setLedger] = useState<LedgerRow[] | null>(null)
   const [rules, setRules] = useState<RewardRule[]>([])
@@ -59,7 +61,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const toggleSec = (k: string) => setOpenSec((o) => ({ ...o, [k]: !o[k] }))
 
   const reload = useCallback(() => {
-    fetchInventory(myId).then(setInv).catch(() => undefined)
+    fetchInventory(myId).then((v) => { setInv(v); setInvReady(true) }).catch(() => undefined)
     fetchCosmetics(myId).then(setEq).catch(() => undefined)
     fetchLedger(myId).then(setLedger).catch(() => undefined)
   }, [myId])
@@ -111,6 +113,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
         <p className="text-[11px] text-cream/60">{it.tier === 'exclusivo' ? 'exclusivo · ' : ''}{it.kind === 'gift' ? 'presente' : dur(it)}{it.available_until ? ` · à venda até ${day(it.available_until)}` : ''}{it.min_event_year ? ` · usável a partir do Natal ${it.min_event_year}` : ''}</p>
         {it.kind === 'gift' ? <p className="text-sm font-bold text-gold">{it.price} mimos · envie pelo perfil de um amigo</p>
           : mine ? <p className="text-sm font-bold text-gold">já é seu ✓</p>
+          : it.id === 'decor:almofada' ? <p className="text-sm text-cream/70">ganhe seguindo {X_USER} no X (veja o aviso no topo)</p>
           : it.tier === 'exclusivo' ? <p className="text-sm text-cream/70">só na roleta, em presentes e conquistas</p>
           : <button className="pill justify-center disabled:opacity-60" disabled={short} onClick={() => { setErr(''); setBuying(it) }}>{short ? `faltam ${it.price - (balance ?? 0)} mimos` : `comprar · ${it.price} mimos`}</button>}
       </div>
@@ -136,6 +139,7 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
             <li>· desbloquear conquistas</li>
           </ul>
         </details>
+        <div className="mt-3">{invReady && <XFollowGift me={me} owned={owned.has('decor:almofada')} onClaimed={reload} onNotify={onNotify} />}</div>
       </div>
       <div className="flex gap-1 rounded-full border border-white/15 bg-black/25 p-1" role="group" aria-label="Seções">
         {tabBtn('loja', 'loja')}{tabBtn('itens', 'meus itens')}{tabBtn('extrato', 'extrato')}{tabBtn('indicacoes', 'indicações')}

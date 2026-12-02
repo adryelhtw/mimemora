@@ -167,6 +167,16 @@ const lampiao = (
   </>
 )
 
+const almofada = (
+  <>
+    {/* almofada de coração rosa (34 x 24): costura, botão central e brilho */}
+    <path d="M17 22.500C5 15.500 2.500 10 2.500 6.600 2.500 3.200 5.200 1.200 8.200 1.200 11.600 1.200 15 3 17 6 19 3 22.400 1.200 25.800 1.200 28.800 1.200 31.500 3.200 31.500 6.600 31.500 10 29 15.500 17 22.500Z" fill="#f48fb1" {...OL} />
+    <path d="M17 19.600C8 14 5.400 9.800 5.400 7.200 5.400 5 7 3.800 8.600 3.800 11 3.800 14 5.600 17 9.400 20 5.600 23 3.800 25.400 3.800 27 3.800 28.600 5 28.600 7.200 28.600 9.800 26 14 17 19.600Z" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth=".7" strokeDasharray="1.800 1.600" />
+    <path d="M7 5.600Q8.400 4.600 10 5.200" stroke="#fff" strokeOpacity=".75" strokeWidth="1.200" strokeLinecap="round" fill="none" />
+    <circle cx="17" cy="9.800" r="1.700" fill="#c2185b" {...OL} /><circle cx="16.500" cy="9.300" r=".5" fill="#fff" opacity=".7" />
+  </>
+)
+
 export const DECOR: DecorDef[] = [
   { key: 'pinheirinho', name: 'Pinheirinho nevado', w: 28, h: 42, art: pinheirinho },
   { key: 'lampiao', name: 'Lampião de Natal', w: 20, h: 44, art: lampiao },
@@ -179,6 +189,7 @@ export const DECOR: DecorDef[] = [
   { key: 'papainoel', name: 'Papai Noel', w: 38, h: 46, art: papainoel },
   { key: 'casinha', name: 'Casinha de biscoito', w: 46, h: 42, art: casinha },
   { key: 'treno', name: 'Trenó cheio de presentes', w: 54, h: 34, art: treno },
+  { key: 'almofada', name: 'Almofada de coração', w: 34, h: 24, art: almofada },   // exclusiva: presente de quem segue @mimemoraapp no X
 ]
 export const decorDef = (key: string) => DECOR.find((d) => d.key === key)
 export const decorId = (key: string) => `decor:${key}`
