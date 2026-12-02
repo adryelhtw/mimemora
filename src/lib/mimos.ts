@@ -4,7 +4,7 @@ import type { EnvelopeColor, Gift } from '../types'
 export type CatalogItem = { id: string; kind: string; key: string; name: string; tier: 'inicial' | 'especial' | 'exclusivo'; price: number; event_kind: string | null; available_from: string | null; available_until: string | null; duration_days: number | null; description: string; sort: number; min_event_year: number | null }
 export type OwnedItem = { item_id: string; expires_at: string | null }
 export type LedgerRow = { id: number; amount: number; reason: string; created_at: string }
-export type Prize = { id: number; label: string; kind: 'mimos' | 'item'; amount: number; rarity: 'comum' | 'incomum' | 'raro'; chance: number }
+export type Prize = { id: number; label: string; kind: 'mimos' | 'item' | 'category'; category?: 'perfil' | 'decoracao' | 'arvore' | null; amount: number; rarity: 'comum' | 'incomum' | 'raro'; chance: number }
 export type SpinResult = { prize_id: number; kind: 'mimos' | 'item'; amount: number; item_id: string | null; label: string; rarity: string; converted?: boolean; balance?: number }
 export type RouletteStatus = { can_spin: boolean; next_at: string; last: SpinResult | null; prizes: Prize[] }
 export type AchievementRow = { id: string; event_kind: string | null; name: string | null; description: string | null; icon: string; secret: boolean; unlocked: boolean; unlocked_at: string | null; progress: number | null; target: number | null; reward_mimos: number | null; featured_rank: number | null }
@@ -29,6 +29,14 @@ export async function fetchLedger(uid: string, limit = 20): Promise<LedgerRow[]>
   const { data, error } = await supabase.from('ledger').select('id,amount,reason,created_at').eq('user_id', uid).order('id', { ascending: false }).limit(limit)
   if (error) throw error
   return (data ?? []) as LedgerRow[]
+}
+// Extrato paginado: 10 por página, mais o total para montar a numeração (1, 2, 3...)
+export const LEDGER_PAGE = 10
+export async function fetchLedgerPage(uid: string, page: number): Promise<{ rows: LedgerRow[]; total: number }> {
+  const from = page * LEDGER_PAGE
+  const { data, error, count } = await supabase.from('ledger').select('id,amount,reason,created_at', { count: 'exact' }).eq('user_id', uid).order('id', { ascending: false }).range(from, from + LEDGER_PAGE - 1)
+  if (error) throw error
+  return { rows: (data ?? []) as LedgerRow[], total: count ?? 0 }
 }
 export async function fetchCatalog(): Promise<CatalogItem[]> {
   const { data, error } = await supabase.from('items').select('*').order('sort')

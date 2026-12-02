@@ -6,6 +6,8 @@ import { errText } from '../lib/api'
 import { nowMs } from '../lib/clock'
 
 const polar = (a: number, r: number): [number, number] => { const t = ((a - 90) * Math.PI) / 180; return [100 + r * Math.cos(t), 100 + r * Math.sin(t)] }
+// Fatias de categoria: o servidor sorteia 1 item daquela categoria (que a pessoa ainda não tem)
+const CAT_GLYPH: Record<string, string> = { perfil: '👤', decoracao: '🎀', arvore: '🎄' }
 const COLORS = { comum: ['#fbeed3', '#f7dbe5'], incomum: ['#f2c46d', '#f2c46d'], raro: ['#ff9fb8', '#ff9fb8'] }
 const until = (iso: string) => {
   const ms = Math.max(0, new Date(iso).getTime() - nowMs())
@@ -52,7 +54,7 @@ export function Roulette() {
             return (
               <g key={p.id}>
                 <path d={`M100 100L${x0} ${y0}A92 92 0 0 1 ${x1} ${y1}Z`} fill={COLORS[p.rarity][i % 2]} stroke="#0a1a33" strokeWidth="1.5" />
-                <text x={tx} y={ty} fontSize="15" fontWeight="800" fill="#3a1500" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${am} ${tx} ${ty})`}>{p.kind === 'mimos' ? `+${p.amount}` : '✦'}</text>
+                <text x={tx} y={ty} fontSize="17" fontWeight="800" fill="#3a1500" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${am} ${tx} ${ty})`}>{p.kind === 'mimos' ? `+${p.amount}` : CAT_GLYPH[p.category ?? ''] ?? '✦'}</text>
               </g>
             )
           })}
@@ -69,8 +71,9 @@ export function Roulette() {
         <details className="text-xs text-cream/70">
           <summary className="cursor-pointer font-bold text-gold">ver recompensas e chances</summary>
           <ul className="mt-2 space-y-1">
-            {st.prizes.map((p) => <li key={p.id} className="flex justify-between gap-2"><span>{p.label}{p.rarity === 'raro' ? ' ✦ raro' : ''}</span><span>{p.chance}%</span></li>)}
+            {st.prizes.map((p) => <li key={p.id} className="flex justify-between gap-2"><span>{p.kind === 'category' ? `${CAT_GLYPH[p.category ?? ''] ?? ''} ${p.label}` : p.label}</span><span>{p.chance}%</span></li>)}
           </ul>
+          <p className="mt-1">Nas fatias de categoria, você ganha 1 item sorteado da categoria que ainda não tem (se já tiver todos, vira 15 mimos).</p>
           <p className="mt-1">O sorteio é feito no servidor, uma vez por dia (horário de Brasília).</p>
         </details>
       </div>

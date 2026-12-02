@@ -5,20 +5,20 @@ import type { LightsKey, Profile, SceneKey, TopperKey, TreeModel } from '../type
 import { Tree } from '../events/natal-2026/Tree'
 import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { EnvelopeIcon } from '../events/natal-2026/envelopes'
-import { DecorIcon } from '../events/natal-2026/decor'
+import { DECOR_EVENTS, DecorIcon, decorEvent } from '../events/natal-2026/decor'
 import { Avatar, Sheet } from '../components/ui'
 import { ProfileFx } from '../components/ProfileFx'
 import { XFollowGift, X_USER } from '../components/XFollowGift'
 import { errText } from '../lib/api'
 import { useMimos } from '../lib/mimosContext'
-import { buyItem, equipItem, fetchCatalog, fetchCosmetics, fetchInventory, fetchLedger, fetchReferrals, fetchRewardRules } from '../lib/mimos'
+import { buyItem, equipItem, fetchCatalog, fetchCosmetics, fetchInventory, fetchLedgerPage, LEDGER_PAGE, fetchReferrals, fetchRewardRules } from '../lib/mimos'
 import type { CatalogItem, LedgerRow, OwnedItem, ReferralRow, RewardRule } from '../lib/mimos'
 
 type Tab = 'loja' | 'itens' | 'extrato' | 'indicacoes'
 const GROUPS: [string, string[], string][] = [
   ['árvores', ['model', 'lights', 'topper', 'scene'], 'usados ao criar a sua árvore de cada evento'],
   ['perfil', ['frame', 'effect'], 'molduras e efeitos para o seu perfil'],
-  ['decorações', ['decor'], 'itens de Natal para você posicionar no chão do seu cenário'],
+  ['decorações', ['decor'], 'itens para você posicionar no chão do seu cenário, separados por evento'],
   ['presentes', ['gift'], 'enviados pelo perfil de um amigo'],
 ]
 const REASONS: Record<string, string> = {
@@ -49,7 +49,9 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const [inv, setInv] = useState<OwnedItem[]>([])
   const [invReady, setInvReady] = useState(false)   // só convida a seguir no X depois de saber o que a pessoa já tem
   const [eq, setEq] = useState<{ frame: string | null; effect: string | null }>({ frame: null, effect: null })
-  const [ledger, setLedger] = useState<LedgerRow[] | null>(null)
+  const [ledger, setLedger] = useState<{ rows: LedgerRow[]; total: number } | null>(null)
+  const [page, setPage] = useState(0)          // página do extrato (10 por vez)
+  const [ledgerTick, setLedgerTick] = useState(0)
   const [rules, setRules] = useState<RewardRule[]>([])
   const [refs, setRefs] = useState<ReferralRow[] | null>(null)
   const [buying, setBuying] = useState<CatalogItem | null>(null)
@@ -63,8 +65,9 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const reload = useCallback(() => {
     fetchInventory(myId).then((v) => { setInv(v); setInvReady(true) }).catch(() => undefined)
     fetchCosmetics(myId).then(setEq).catch(() => undefined)
-    fetchLedger(myId).then(setLedger).catch(() => undefined)
+    setLedgerTick((t) => t + 1)
   }, [myId])
+  useEffect(() => { fetchLedgerPage(myId, page).then(setLedger).catch(() => undefined) }, [myId, page, ledgerTick])
   useEffect(() => {
     fetchCatalog().then(setCatalog).catch(() => setErr('Não consegui carregar a loja agora.'))
     fetchRewardRules().then(setRules).catch(() => undefined)
@@ -102,6 +105,22 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
       </section>
     )
   }
+
+  // Decorações separadas por evento (Natal, Todos os eventos, e os próximos): cada evento é uma subcategoria que abre e fecha
+  const decorKeyOf = (itemId: string) => itemId.replace(/^decor:/, '')
+  const byEvent = <T,>(items: T[], keyOf: (t: T) => string, render: (l: T[]) => ReactNode): ReactNode => (
+    <div className="space-y-3">
+      {DECOR_EVENTS.map((ev) => {
+        const l = items.filter((t) => decorEvent(keyOf(t)) === ev.key)
+        return l.length ? (
+          <details key={ev.key} open className="group">
+            <summary className="mb-2 cursor-pointer text-sm font-bold uppercase tracking-widest text-gold">{ev.name} <span className="font-normal text-cream/60">· {l.length}</span></summary>
+            {render(l)}
+          </details>
+        ) : null
+      })}
+    </div>
+  )
 
   const card = (it: CatalogItem) => {
     const mine = owned.has(it.id), short = (balance ?? 0) < it.price
@@ -151,7 +170,8 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
           {!catalog && !err && <p className="text-center text-cream/70">Carregando…</p>}
           {GROUPS.map(([title, kinds, sub]) => {
             const list = (catalog ?? []).filter((c) => kinds.includes(c.kind))
-            return list.length ? section('loja:' + title, title, sub, list.length, <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{list.map(card)}</div>) : null
+            const grid = (l: CatalogItem[]) => <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{l.map(card)}</div>
+            return list.length ? section('loja:' + title, title, sub, list.length, kinds.includes('decor') ? byEvent(list, (c) => c.key, grid) : grid(list)) : null
           })}
           <p className="text-center text-xs text-cream/50">Tudo o que não aparece aqui continua gratuito para todos.</p>
         </div>
@@ -163,9 +183,9 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
           {GROUPS.map(([title, kinds, sub]) => {
             const mine = inv.filter((o) => { const it = catalog?.find((c) => c.id === o.item_id); return !!it && kinds.includes(it.kind) })
             if (!mine.length) return null
-            return section('itens:' + title, title, sub, mine.length, (
+            const rows = (l: OwnedItem[]) => (
               <div className="space-y-2">
-                {mine.map((o) => {
+                {l.map((o) => {
                   const it = catalog?.find((c) => c.id === o.item_id)
                   if (!it) return null
                   const cosmetic = it.kind === 'frame' || it.kind === 'effect'
@@ -173,30 +193,49 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
                   return (
                     <div key={o.item_id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
                       <div className="w-20 shrink-0"><Preview it={it} me={me} /></div>
-                      <div className="min-w-0 flex-1 text-left"><b className="block">{it.name}</b><span className="text-xs text-cream/65">{it.kind === 'decor' ? 'some do inventário quando o evento termina, se estiver no cenário · ' : ''}{o.expires_at ? `até ${day(o.expires_at)}` : 'permanente'}</span></div>
+                      <div className="min-w-0 flex-1 text-left"><b className="block">{it.name}</b><span className="text-xs text-cream/65">{it.kind === 'decor' && it.id !== 'decor:almofada' ? 'some do inventário quando o evento termina, se estiver no cenário · ' : ''}{o.expires_at ? `até ${day(o.expires_at)}` : 'permanente'}</span></div>
                       {it.kind === 'decor' && <Link to="/?decorar=1" className="pill">posicionar</Link>}
                       {cosmetic && <button onClick={() => equip(it.kind as 'frame' | 'effect', on ? '' : it.key)} className={on ? 'rounded-full border border-gold/60 px-3 py-1.5 text-sm font-bold text-gold' : 'pill'}>{on ? 'tirar' : 'usar'}</button>}
                     </div>
                   )
                 })}
               </div>
-            ))
+            )
+            return section('itens:' + title, title, sub, mine.length, kinds.includes('decor') ? byEvent(mine, (o) => decorKeyOf(o.item_id), rows) : rows(mine))
           })}
         </div>
       )}
 
-      {tab === 'extrato' && (
-        <ul className="space-y-1">
-          {!ledger && <p className="text-center text-cream/70">Carregando…</p>}
-          {ledger && !ledger.length && <p className="card p-6 text-center text-cream/70">Nenhuma movimentação ainda.</p>}
-          {ledger?.map((r) => (
-            <li key={r.id} className="card flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <span className="min-w-0 text-left">{REASONS[r.reason] ?? r.reason}<span className="block text-xs text-cream/55">{day(r.created_at)}</span></span>
-              <b className={r.amount > 0 ? 'text-gold' : 'text-cream/70'}>{r.amount > 0 ? '+' : ''}{r.amount}</b>
-            </li>
-          ))}
-        </ul>
-      )}
+      {tab === 'extrato' && (() => {
+        const pages = Math.max(1, Math.ceil((ledger?.total ?? 0) / LEDGER_PAGE))
+        // numeração enxuta: 1 … 4 5 6 … 20 (a atual no meio)
+        const nums = Array.from({ length: pages }, (_, i) => i).filter((i) => i === 0 || i === pages - 1 || Math.abs(i - page) <= 1)
+        return (
+          <div className="space-y-3">
+            <ul className="space-y-1">
+              {!ledger && <p className="text-center text-cream/70">Carregando…</p>}
+              {ledger && !ledger.rows.length && <p className="card p-6 text-center text-cream/70">Nenhuma movimentação ainda.</p>}
+              {ledger?.rows.map((r) => (
+                <li key={r.id} className="card flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <span className="min-w-0 text-left">{REASONS[r.reason] ?? r.reason}<span className="block text-xs text-cream/55">{day(r.created_at)}</span></span>
+                  <b className={r.amount > 0 ? 'text-gold' : 'text-cream/70'}>{r.amount > 0 ? '+' : ''}{r.amount}</b>
+                </li>
+              ))}
+            </ul>
+            {pages > 1 && (
+              <nav className="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas do extrato">
+                {nums.map((i, k) => (
+                  <span key={i} className="flex items-center gap-1">
+                    {k > 0 && i - nums[k - 1] > 1 && <span className="px-1 text-cream/50" aria-hidden="true">…</span>}
+                    <button onClick={() => setPage(i)} aria-current={i === page ? 'page' : undefined} aria-label={`Página ${i + 1}`}
+                      className={`h-9 min-w-9 rounded-md px-2 text-sm font-bold ${i === page ? 'bg-gold text-[#3a1500]' : 'border border-white/15 text-cream/80'}`}>{i + 1}</button>
+                  </span>
+                ))}
+              </nav>
+            )}
+          </div>
+        )
+      })()}
 
       {tab === 'indicacoes' && (
         <div className="space-y-3">

@@ -18,7 +18,11 @@ const GAP = 2                    // folga mínima entre dois itens
 
 const OL = { stroke: '#2b1d3a', strokeOpacity: 0.55, strokeWidth: 0.8, strokeLinejoin: 'round' as const }
 
-export type DecorDef = { key: string; name: string; w: number; h: number; art: ReactNode }
+// event = a que evento a decoração pertence (aba/subcategoria na loja e nos itens). 'geral' = vale para qualquer evento.
+export type DecorEvent = 'natal' | 'geral'
+export const DECOR_EVENTS: { key: DecorEvent; name: string }[] = [{ key: 'natal', name: 'Natal' }, { key: 'geral', name: 'Todos os eventos' }]   // evento novo: acrescente aqui
+export type DecorDef = { key: string; name: string; w: number; h: number; art: ReactNode; event?: DecorEvent }
+export const decorEvent = (key: string): DecorEvent => DECOR.find((d) => d.key === key)?.event ?? 'natal'
 
 // ---------- desenhos (origem no canto superior esquerdo da caixa w x h; os pés ficam na base) ----------
 const gato = (
@@ -189,7 +193,7 @@ export const DECOR: DecorDef[] = [
   { key: 'papainoel', name: 'Papai Noel', w: 38, h: 46, art: papainoel },
   { key: 'casinha', name: 'Casinha de biscoito', w: 46, h: 42, art: casinha },
   { key: 'treno', name: 'Trenó cheio de presentes', w: 54, h: 34, art: treno },
-  { key: 'almofada', name: 'Almofada de coração', w: 34, h: 24, art: almofada },   // exclusiva: presente de quem segue @mimemoraapp no X
+  { key: 'almofada', name: 'Almofada de coração', w: 34, h: 24, art: almofada, event: 'geral' },   // exclusiva: presente de quem segue @mimemoraapp no X
 ]
 export const decorDef = (key: string) => DECOR.find((d) => d.key === key)
 export const decorId = (key: string) => `decor:${key}`

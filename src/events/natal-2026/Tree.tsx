@@ -100,9 +100,10 @@ export const BOX_COLORS = ['#c9172f', '#2f6fb5', '#1f8a5b', '#8b5fd6', '#e0a82e'
 export const boxCenterX = (slot: number) => BOX_X[slot] ?? BOX_X[0]
 export const orderBoxes = (gifts: Gift[]): Gift[] =>
   gifts.filter((g) => g.kind === 'misterioso').slice(0, MAX_BOXES).sort((a, b) => boxCenterX(a.slot ?? 0) - boxCenterX(b.slot ?? 0))
-// Selo do @ de quem enviou o Brilho Mágico (e a etiqueta "✦ brilhos mágicos" das memórias): sempre embaixo, no centro, logo abaixo do chão da árvore.
-// Antes ficava no canto de cima, por cima do fio dos envelopes, e parecia fazer parte deles.
-export const GLOW_TAG_Y = 383
+// Selo do @ de quem enviou o Brilho Mágico (e a etiqueta "✦ brilhos" das memórias): no céu, à esquerda do topo da árvore, dentro do brilho.
+// É o único trecho do céu sem nada: fica longe dos fios dos envelopes (x 27 e 273) e antes do topo da árvore (que começa em y 52).
+export const GLOW_TAG_X = 42
+export const GLOW_TAG_Y = 15
 const SPARKLES: [number, number, number][] = [[44, 112, 1], [258, 160, 0.8], [38, 262, 0.9], [264, 304, 0.7]]
 
 const tierPath = (t: number, b: number, w: number, edge: Pal['edge']) => {
@@ -199,9 +200,9 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
       ))}
       {base && !boxes.length && <Gifts scene={scene} />}   {/* com presentes de verdade no pé da árvore, os enfeites de chão saem para não sobrepor */}
       {glowStar && (() => {
-        const label = '✦ brilhos mágicos', w = label.length * 4.8 + 10
+        const label = '✦ brilhos', w = label.length * 4.8 + 10
         return (
-          <g transform={`translate(${150 - w / 2} ${GLOW_TAG_Y})`} style={{ cursor: 'pointer' }} role="button" tabIndex={0} aria-label="Ver quem enviou Brilhos Mágicos"
+          <g transform={`translate(${GLOW_TAG_X} ${GLOW_TAG_Y})`} style={{ cursor: 'pointer' }} role="button" tabIndex={0} aria-label="Ver quem enviou Brilhos Mágicos"
             onClick={glowStar} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); glowStar() } }}>
             <rect width={w} height="14" rx="7" fill="#0a1a33" fillOpacity=".9" stroke="#f2c46d" strokeOpacity=".7" strokeWidth=".8" />
             <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{label}</text>
@@ -301,7 +302,7 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
       {tags && glows.slice(0, 1).map((g) => {   // só existe um Brilho Mágico ativo por vez em cada árvore
         const label = `✦ ${g.from ? '@' + g.from : 'oculto'}`, w = label.length * 4.8 + 10
         return (
-          <g key={g.id} transform={`translate(${150 - w / 2} ${GLOW_TAG_Y})`} style={{ cursor: onGift ? 'pointer' : undefined }} onClick={onGift ? () => onGift(g) : undefined}>
+          <g key={g.id} transform={`translate(${GLOW_TAG_X} ${GLOW_TAG_Y})`} style={{ cursor: onGift ? 'pointer' : undefined }} onClick={onGift ? () => onGift(g) : undefined}>
             <rect width={w} height="14" rx="7" fill="#0a1a33" fillOpacity=".9" stroke="#f2c46d" strokeOpacity=".7" strokeWidth=".8" />
             <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{label}</text>
           </g>
