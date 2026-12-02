@@ -35,7 +35,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
   const goEnvelope = (id: string) => { setEnvId(id); const p = layoutEnvelopes(envelopes).find((x) => x.id === id); if (p) setSide(p.side) }
   const loadGifts = useCallback(() => {
     fetchMemoryGifts(m.participationId)
-      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt }))))
+      .then((r) => setGifts(r.map((g) => ({ id: g.id, kind: g.kind, from: g.sender, createdAt: g.createdAt, expiresAt: g.expiresAt, openedAt: g.openedAt, color: g.color }))))
       .catch(() => undefined)
   }, [m.participationId])
   useEffect(() => { loadGifts() }, [loadGifts])

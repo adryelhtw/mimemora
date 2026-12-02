@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { Gift, Profile, TreeData } from '../types'
+import type { EnvelopeColor, Gift, Profile, TreeData } from '../types'
 import { Sheet } from './ui'
 import { MAX_BOXES } from '../events/natal-2026/Tree'
-import { MAX_ENVELOPES } from '../events/natal-2026/envelopes'
+import { ENV_COLORS, MAX_ENVELOPES, boxRibbon } from '../events/natal-2026/envelopes'
 import { SendEnvelopeSheet } from './EnvelopeSheets'
 import { fetchCatalog, sendGift } from '../lib/mimos'
 import { envelopeRoom } from '../lib/envelopes'
@@ -25,6 +25,7 @@ export function SendGiftPanel({ me, tree, onSent, onNotify, boxesOpen = true }: 
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [envOpen, setEnvOpen] = useState(false)
+  const [bcolor, setBcolor] = useState<EnvelopeColor>('rubi')   // cor da caixa do Presente Misterioso
   const [room, setRoom] = useState(true)
   useEffect(() => { fetchCatalog().then(setCatalog).catch(() => undefined) }, [])
   useEffect(() => { if (tree.id) envelopeRoom(tree.id).then(setRoom).catch(() => setRoom(true)) }, [tree.id, tree.envelopes?.length])
@@ -38,7 +39,7 @@ export function SendGiftPanel({ me, tree, onSent, onNotify, boxesOpen = true }: 
     if (!ask || !tree.id) return
     setBusy(true); setErr('')
     try {
-      await sendGift(tree.id, ask)
+      await sendGift(tree.id, ask, bcolor)
       await refresh(true)
       onNotify(ask === 'brilho' ? 'Brilho Mágico enviado! ✦' : 'Presente Misterioso enviado! A caixa já está na árvore.')
       setAsk(null); onSent()
@@ -76,6 +77,22 @@ export function SendGiftPanel({ me, tree, onSent, onNotify, boxesOpen = true }: 
               ? `O Brilho Mágico envolve a árvore de @${tree.owner.username}, na frente e no verso, por 3 dias e mostra um selo com o seu nome. Só um brilho fica ativo por vez: se outra pessoa enviar antes, você precisa esperar ele terminar. Não muda a aparência da árvore.`
               : `O Presente Misterioso fica numa caixa no pé da árvore de @${tree.owner.username}, com o seu nome. Ninguém vê o conteúdo: ele só abre na revelação. Se a pessoa já tiver o item, ganha mimos no lugar.`}
           </p>
+          {ask === 'misterioso' && (
+            <div className="space-y-2">
+              <svg viewBox="-4 -14 38 44" className="mx-auto h-20" aria-hidden="true">
+                {(() => { const c = ENV_COLORS.find((x) => x.key === bcolor) ?? ENV_COLORS[0], r = boxRibbon(bcolor); return (<>
+                  <rect width="30" height="24" rx="2" fill={c.body} stroke="#fff" strokeOpacity=".35" /><rect x="12" width="6" height="24" fill={r} /><rect y="9" width="30" height="5" fill={r} opacity=".9" />
+                  <path d="M15 0c-7-8-13-1-6 0zM15 0c7-8 13-1 6 0z" fill="none" stroke={r} strokeWidth="2" />
+                </>) })()}
+              </svg>
+              <div role="radiogroup" aria-label="Cor da caixa" className="flex flex-wrap justify-center gap-2">
+                {ENV_COLORS.map((c) => (
+                  <button key={c.key} role="radio" aria-checked={bcolor === c.key} aria-label={c.name} title={c.name} onClick={() => setBcolor(c.key)}
+                    className={`h-9 w-9 rounded-full border-2 ${bcolor === c.key ? 'border-gold scale-110' : 'border-white/20'}`} style={{ background: c.body }} />
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-sm">Custa <b className="text-gold">{ask ? price(ask) : 0} mimos</b> · seu saldo: {balance ?? 0}</p>
           <button className="cta disabled:opacity-50" disabled={busy || !enough} onClick={confirm}>{busy ? 'Enviando…' : enough ? 'Enviar presente' : 'Mimos insuficientes'}</button>
           <p className="min-h-5 text-sm font-bold text-gold" role="alert">{err}</p>
