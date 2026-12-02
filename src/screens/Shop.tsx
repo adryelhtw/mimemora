@@ -11,6 +11,7 @@ import { ProfileFx } from '../components/ProfileFx'
 import { XFollowGift, X_USER } from '../components/XFollowGift'
 import { errText } from '../lib/api'
 import { useMimos } from '../lib/mimosContext'
+import { peek, remember } from '../lib/cache'
 import { buyItem, equipItem, fetchCatalog, fetchCosmetics, fetchInventory, fetchLedgerPage, LEDGER_PAGE, fetchReferrals, fetchRewardRules } from '../lib/mimos'
 import type { CatalogItem, LedgerRow, OwnedItem, ReferralRow, RewardRule } from '../lib/mimos'
 
@@ -45,14 +46,14 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   const { balance, refresh } = useMimos()
   const [params] = useSearchParams()
   const [tab, setTab] = useState<Tab>((params.get('aba') as Tab) || 'loja')
-  const [catalog, setCatalog] = useState<CatalogItem[] | null>(null)
+  const [catalog, setCatalog] = useState<CatalogItem[] | null>(() => peek<CatalogItem[]>('shop:catalog') ?? null)
   const [inv, setInv] = useState<OwnedItem[]>([])
   const [invReady, setInvReady] = useState(false)   // só convida a seguir no X depois de saber o que a pessoa já tem
   const [eq, setEq] = useState<{ frame: string | null; effect: string | null }>({ frame: null, effect: null })
   const [ledger, setLedger] = useState<{ rows: LedgerRow[]; total: number } | null>(null)
   const [page, setPage] = useState(0)          // página do extrato (10 por vez)
   const [ledgerTick, setLedgerTick] = useState(0)
-  const [rules, setRules] = useState<RewardRule[]>([])
+  const [rules, setRules] = useState<RewardRule[]>(() => peek<RewardRule[]>('shop:rules') ?? [])
   const [refs, setRefs] = useState<ReferralRow[] | null>(null)
   const [buying, setBuying] = useState<CatalogItem | null>(null)
   const [busy, setBusy] = useState(false)
@@ -69,8 +70,8 @@ export function Shop({ me, onNotify }: { me: Profile; onNotify: (m: string) => v
   }, [myId])
   useEffect(() => { fetchLedgerPage(myId, page).then(setLedger).catch(() => undefined) }, [myId, page, ledgerTick])
   useEffect(() => {
-    fetchCatalog().then(setCatalog).catch(() => setErr('Não consegui carregar a loja agora.'))
-    fetchRewardRules().then(setRules).catch(() => undefined)
+    fetchCatalog().then((c) => setCatalog(remember('shop:catalog', c))).catch(() => setErr('Não consegui carregar a loja agora.'))
+    fetchRewardRules().then((r) => setRules(remember('shop:rules', r))).catch(() => undefined)
     fetchReferrals().then(setRefs).catch(() => undefined)
     reload()
   }, [reload])

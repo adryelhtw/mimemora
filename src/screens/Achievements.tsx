@@ -3,6 +3,8 @@ import { Medal } from '../components/Medal'
 import { Sheet } from '../components/ui'
 import { errText } from '../lib/api'
 import { fetchAchievements, setFeaturedAchievements } from '../lib/mimos'
+import { useAuth } from '../lib/auth'
+import { peek, remember } from '../lib/cache'
 import type { AchievementRow } from '../lib/mimos'
 
 const EVENTS: Record<string, string> = { natal: 'Natal', _: 'Em todos os eventos' }
@@ -13,14 +15,20 @@ const MAX = 3
 // que aparecem no perfil. Conquistas secretas só mostram uma medalha misteriosa até serem desbloqueadas
 // (o nome e o requisito nem chegam ao navegador antes disso).
 export function Achievements() {
-  const [rows, setRows] = useState<AchievementRow[] | null>(null)
+  const uid = useAuth().session?.user.id ?? ''
+  const [rows, setRows] = useState<AchievementRow[] | null>(() => peek<AchievementRow[]>(`achievements:${uid}`) ?? null)
   const [err, setErr] = useState('')
   const [pick, setPick] = useState<AchievementRow | null>(null)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  useEffect(() => { fetchAchievements().then(setRows).catch(() => setErr('Não consegui carregar as conquistas agora.')) }, [])
+  useEffect(() => {
+    let alive = true
+    fetchAchievements().then((r) => { remember(`achievements:${uid}`, r); if (alive) setRows(r) }).catch(() => { if (alive) setErr('Não consegui carregar as conquistas agora.') })
+    return () => { alive = false }
+  }, [uid])
+  useEffect(() => { if (rows) remember(`achievements:${uid}`, rows) }, [rows, uid])   // mantém o cache igual ao que está na tela (ex.: depois de escolher a vitrine)
 
   const groups = useMemo(() => {
     const m = new Map<string, AchievementRow[]>()

@@ -16,3 +16,12 @@ export const configured = validUrl(url) && key.length > 20
 export const supabase = createClient(configured ? url : 'http://localhost:54321', configured ? key : 'sem-chave', {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 })
+
+// Abre a conexão com o Supabase o quanto antes (DNS + TLS), em vez de só na primeira consulta.
+if (configured && typeof document !== 'undefined') {
+  try {
+    const l = document.createElement('link')
+    l.rel = 'preconnect'; l.href = new URL(url).origin; l.crossOrigin = ''
+    document.head.appendChild(l)
+  } catch { /* ok */ }
+}

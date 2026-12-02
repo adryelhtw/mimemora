@@ -150,18 +150,26 @@ export async function fetchPublic(username: string, eventId: string): Promise<{ 
   if (error) throw error
   if (!p) return null
   const owner = toProfile(p as DbProfile)
-  const cos = await fetchCosmetics(p.id).catch(() => ({ frame: null, effect: null }))
+  // Estas duas consultas só dependem do perfil: saem juntas (antes eram uma depois da outra).
+  const [cos, partRes] = await Promise.all([
+    fetchCosmetics(p.id).catch(() => ({ frame: null, effect: null })),
+    supabase.from('participations').select('id,config,revealed_at,memory_public').eq('user_id', p.id).eq('event_id', eventId).maybeSingle(),
+  ])
   owner.frame = cos.frame ?? undefined
   owner.effect = cos.effect ?? undefined
-  const { data: part, error: e2 } = await supabase.from('participations').select('id,config,revealed_at,memory_public').eq('user_id', p.id).eq('event_id', eventId).maybeSingle()
+  const { data: part, error: e2 } = partRes
   if (e2) throw e2
   if (!part) return { owner, tree: null }
-  const { data: cs, error: e3 } = await supabase.from('contributions').select('id,item_type,side,slot,sender:profiles!contributions_sender_id_fkey(username)').eq('participation_id', part.id)
+  // Enfeites, presentes, decorações e envelopes só dependem da participação: também saem todos juntos.
+  const [csRes, gifts, decor, envelopes] = await Promise.all([
+    supabase.from('contributions').select('id,item_type,side,slot,sender:profiles!contributions_sender_id_fkey(username)').eq('participation_id', part.id),
+    fetchGifts(part.id).catch(() => []),
+    fetchDecor(part.id).catch(() => []),
+    fetchEnvelopes(part.id).catch(() => []),   // o banco só devolve os que esta pessoa pode ver
+  ])
+  const { data: cs, error: e3 } = csRes
   if (e3) throw e3
   const cfg = part.config as Look
-  const gifts = await fetchGifts(part.id).catch(() => [])
-  const decor = await fetchDecor(part.id).catch(() => [])
-  const envelopes = await fetchEnvelopes(part.id).catch(() => [])   // o banco só devolve os que esta pessoa pode ver
   const ornaments: Ornament[] = ((cs ?? []) as unknown as CRow[]).map((c) => ({ id: c.id, type: c.item_type as OrnamentType, side: c.side as Side, slot: c.slot, from: c.sender?.username ?? '' }))   // '' = remetente oculto (bloqueio)
   return { owner, tree: { id: part.id, revealedAt: part.revealed_at as string | null, memoryPublic: !!part.memory_public, owner, model: cfg.model, lights: cfg.lights, topper: cfg.topper, scene: cfg.scene, ornaments, gifts, envelopes, decor } }
 }

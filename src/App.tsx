@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { APP_NAME, CONTACT_EMAIL } from './config/app'
@@ -23,21 +23,40 @@ import { phaseOf } from './lib/phase'
 import { claimReferral } from './lib/mimos'
 import { syncPush } from './lib/push'
 import { PushNudge } from './components/PushNudge'
-import { Shop } from './screens/Shop'
-import { Achievements } from './screens/Achievements'
 import { Home } from './screens/Home'
 import { EndedHome, TreeClosed } from './screens/EndedHome'
 import { Login, NEXT_KEY } from './screens/Login'
 import { Welcome } from './screens/Welcome'
-import { ResetPassword } from './screens/ResetPassword'
-import { CreateTree } from './screens/CreateTree'
-import { Decorate } from './screens/Decorate'
-import { Memories } from './screens/Memories'
-import { Events } from './screens/Events'
-import { ProfileScreen } from './screens/Profile'
-import { PublicTree } from './screens/PublicTree'
 import { setCurrentEvent } from './lib/currentEvent'
 import { reportAppOpen } from './lib/install'
+import { forgetAll } from './lib/cache'
+
+// Telas carregadas sob demanda: o primeiro acesso baixa menos JavaScript. Logo depois que a página abre,
+// o navegador baixa as demais em segundo plano (ver "prefetch" abaixo), então ao tocar nas abas elas já estão prontas.
+const loadShop = () => import('./screens/Shop').then((m) => ({ default: m.Shop }))
+const loadAchievements = () => import('./screens/Achievements').then((m) => ({ default: m.Achievements }))
+const loadCreateTree = () => import('./screens/CreateTree').then((m) => ({ default: m.CreateTree }))
+const loadDecorate = () => import('./screens/Decorate').then((m) => ({ default: m.Decorate }))
+const loadMemories = () => import('./screens/Memories').then((m) => ({ default: m.Memories }))
+const loadEvents = () => import('./screens/Events').then((m) => ({ default: m.Events }))
+const loadProfile = () => import('./screens/Profile').then((m) => ({ default: m.ProfileScreen }))
+const loadPublicTree = () => import('./screens/PublicTree').then((m) => ({ default: m.PublicTree }))
+const loadResetPassword = () => import('./screens/ResetPassword').then((m) => ({ default: m.ResetPassword }))
+const Shop = lazy(loadShop)
+const Achievements = lazy(loadAchievements)
+const CreateTree = lazy(loadCreateTree)
+const Decorate = lazy(loadDecorate)
+const Memories = lazy(loadMemories)
+const Events = lazy(loadEvents)
+const ProfileScreen = lazy(loadProfile)
+const PublicTree = lazy(loadPublicTree)
+const ResetPassword = lazy(loadResetPassword)
+const PREFETCH = [loadMemories, loadEvents, loadProfile, loadDecorate, loadShop, loadAchievements, loadPublicTree, loadCreateTree, loadResetPassword]
+
+// Quem chega por um link de árvore (/u/...) já começa a baixar essa tela antes mesmo do login/evento carregarem.
+if (typeof window !== 'undefined' && window.location.pathname.startsWith('/u/')) loadPublicTree().catch(() => undefined)
+
+const Spinner = () => <div className="grid place-items-center py-28" role="status" aria-label="Carregando"><Logo className="h-10 animate-pulse text-cream/80" /></div>
 
 const TABS: [string, IconName, string][] = [['/', 'tree', 'Árvore'], ['/enfeitar', 'gift', 'Enfeitar'], ['/memorias', 'heart', 'Memórias'], ['/eventos', 'cal', 'Eventos'], ['/perfil', 'user', 'Perfil']]
 // Evento aberto: tudo. A partir de 25/12 não há mais o que enfeitar. Depois de 01/01 o evento acabou: início, memórias, eventos e perfil.
@@ -126,6 +145,17 @@ function AppRoutes() {
   }, [loadMine])
 
   useEffect(() => { syncClock() }, [])
+  // Pré-carrega as outras telas quando o navegador está ocioso (não atrapalha o carregamento da tela atual).
+  useEffect(() => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    if (saveData) return
+    const run = () => PREFETCH.forEach((load) => { load().catch(() => undefined) })
+    if ('requestIdleCallback' in window) { const id = window.requestIdleCallback(run, { timeout: 4000 }); return () => window.cancelIdleCallback(id) }
+    const t = setTimeout(run, 2000)
+    return () => clearTimeout(t)
+  }, [])
+  // Ao sair da conta, esquece o que estava guardado em memória para a próxima pessoa.
+  useEffect(() => { if (!session) forgetAll() }, [session])
   // Se o aparelho já liberou avisos, mantém a inscrição ligada à conta que está logada.
   useEffect(() => { if (session && username) { syncPush(); reportAppOpen(true) } }, [session, username])
   // Indicação: o link /entrar?ref=usuario (ou a visita a uma árvore) guarda o código; vale ao escolher o username, antes de criar a árvore.
@@ -197,9 +227,10 @@ function AppRoutes() {
 
   let content: ReactElement
   if (!configured) content = <Notice title="Falta configurar o Supabase">{`O site recebeu: VITE_SUPABASE_URL = ${configStatus.url}${configStatus.urlStart ? ` (${configStatus.urlStart}…)` : ''}; VITE_SUPABASE_ANON_KEY = ${configStatus.keyLength} caracteres (precisa de mais de 20). Na Vercel: Settings → Environment Variables e depois Redeploy. No Codespaces: arquivo .env.local e reiniciar o npm run dev.`}</Notice>
-  else if (loading) content = <div className="grid place-items-center py-28" role="status" aria-label="Carregando"><Logo className="h-10 animate-pulse text-cream/80" /></div>
+  else if (loading) content = <Spinner />
   else if (!event) content = <Notice title="Evento não encontrado">{`O evento de Natal não foi encontrado no banco. Detalhe técnico: ${eventErr || 'sem detalhe'}`}</Notice>
   else content = (
+    <Suspense fallback={<Spinner />}>
     <Routes>
       <Route path="/" element={ended ? <EndedHome loggedIn={!!session} hasUsername={!!username} hasTree={!!mine} /> : gate(<Home me={me!} tree={mine!} event={event} onShare={openShare} onRevealed={onRevealed} onNotify={flash} />)} />
       <Route path="/entrar" element={session ? <Navigate to={username ? '/' : '/bem-vindo'} replace /> : <Login phase={phase} />} />
@@ -217,6 +248,7 @@ function AppRoutes() {
       <Route path="/u/:username/:eventSlug" element={<PublicTree me={me} eventId={event.id} event={event} onPlace={place} onNotify={flash} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   )
 
   return (

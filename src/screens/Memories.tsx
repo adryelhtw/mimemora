@@ -10,6 +10,7 @@ import { countBySide, layoutEnvelopes } from '../events/natal-2026/envelopes'
 import { Scenery } from '../components/Scenery'
 import { TreeDownloadButton } from '../components/TreeImage'
 import { errText, fetchMemories } from '../lib/api'
+import { peek, remember } from '../lib/cache'
 import { orderOrnaments } from '../lib/letters'
 import type { LetterData } from '../lib/letters'
 import { fetchMemoryGifts, openLetter, setMemoryPublic } from '../lib/mimos'
@@ -89,11 +90,11 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
 
 // Memórias de cada pessoa: as próprias árvores de edições encerradas, em modo somente leitura. Cada memória tem a sua visibilidade (padrão: privada).
 export function Memories({ userId, username }: { userId: string; username: string }) {
-  const [list, setList] = useState<Memory[] | null>(null)
+  const [list, setList] = useState<Memory[] | null>(() => peek<Memory[]>(`memories:${userId}`) ?? null)
   const [err, setErr] = useState('')
   useEffect(() => {
     let alive = true
-    fetchMemories(userId).then((r) => alive && setList(r)).catch(() => alive && setErr('Não consegui carregar suas memórias agora.'))
+    fetchMemories(userId).then((r) => { remember(`memories:${userId}`, r); if (alive) setList(r) }).catch(() => alive && setErr('Não consegui carregar suas memórias agora.'))
     return () => { alive = false }
   }, [userId])
 
