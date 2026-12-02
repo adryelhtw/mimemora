@@ -86,3 +86,7 @@ export function EnvelopeIcon({ color, opened = false, from = '', className }: { 
     </svg>
   )
 }
+
+// Cor da caixa do Presente Misterioso (mesmas 8 cores do envelope) e da fita que combina com ela
+export const boxColor = (k?: string | null): string | null => (k ? envColor(k).body : null)
+export const boxRibbon = (k?: string | null): string => (k === 'ouro' || k === 'marfim' || k === 'prata' ? '#c9172f' : '#f2c46d')

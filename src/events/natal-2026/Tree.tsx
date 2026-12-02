@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { SVGProps } from 'react'
 import type { Envelope, Gift, LightsKey, Ornament, SceneKey, Side, TopperKey, TreeModel } from '../../types'
 import { OrnamentArt, starPath } from './ornaments'
-import { ENV_H, ENV_SLOTS, ENV_W, EnvelopeArt, layoutEnvelopes } from './envelopes'
+import { ENV_H, ENV_SLOTS, ENV_W, EnvelopeArt, boxColor, boxRibbon, layoutEnvelopes } from './envelopes'
 import { Gifts, SceneBackdrop, SceneGround } from './scenes'
 import { nowMs } from '../../lib/clock'
 
@@ -247,7 +247,7 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
         const act = onGift ? () => onGift(g) : undefined
         const sender = g.from ? `@${g.from}` : '@oculto'
         const shortSender = sender.length > 7 ? `${sender.slice(0, 6)}…` : sender
-        const isOpened = !!g.openedAt, color = BOX_COLORS[i % BOX_COLORS.length]
+        const isOpened = !!g.openedAt, color = boxColor(g.color) ?? BOX_COLORS[i % BOX_COLORS.length], ribbon = boxRibbon(g.color)
         return (
           <g key={g.id} transform={`translate(${BOX_X[i] - 15} 354)`} style={{ cursor: act ? 'pointer' : undefined }} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined}
             aria-label={`Presente misterioso de ${g.from ? '@' + g.from : 'alguém'}${isOpened ? ' (aberto)' : ''}`} onClick={act} onKeyDown={act ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act() } } : undefined}>
@@ -260,23 +260,23 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
             {isOpened ? (
               <>
                 <polygon points="2,6 28,6 25,-10 5,-10" fill={color} stroke="#fff" strokeOpacity=".35" />
-                <polygon points="12,6 18,6 17.4,-10 12.6,-10" fill="#f2c46d" />
+                <polygon points="12,6 18,6 17.4,-10 12.6,-10" fill={ribbon} />
                 <rect y="7" width="30" height="17" rx="2" fill={color} stroke="#fff" strokeOpacity=".35" />
-                <rect x="12" y="7" width="6" height="17" fill="#f2c46d" />
+                <rect x="12" y="7" width="6" height="17" fill={ribbon} />
                 <rect x="1.5" y="5" width="27" height="5" rx="1.5" fill="#1b1209" />
                 <rect x="4" y="6.2" width="22" height="1.6" rx=".8" fill="#fff3b0" opacity=".85" />
               </>
             ) : (
               <>
                 <rect width="30" height="24" rx="2" fill={color} stroke="#fff" strokeOpacity=".35" />
-                <rect x="12" width="6" height="24" fill="#f2c46d" /><rect y="9" width="30" height="5" fill="#f2c46d" opacity=".9" />
+                <rect x="12" width="6" height="24" fill={ribbon} /><rect y="9" width="30" height="5" fill={ribbon} opacity=".9" />
               </>
             )}
             <g transform={`translate(15 ${isOpened ? 15 : 12})`}>
               <rect x="-13.5" y="-4.5" width="27" height="9" rx="3" fill="#0a1a33" fillOpacity=".82" stroke="#f2c46d" strokeOpacity=".65" strokeWidth=".5" />
               <text x="0" y="1.8" textAnchor="middle" fontSize="5.2" fontWeight="700" fill="#fff3b0" fontFamily="Nunito, system-ui, sans-serif">{shortSender}</text>
             </g>
-            {!isOpened && <path d="M15 0c-7-8-13-1-6 0zM15 0c7-8 13-1 6 0z" fill="none" stroke="#f2c46d" strokeWidth="2" />}
+            {!isOpened && <path d="M15 0c-7-8-13-1-6 0zM15 0c7-8 13-1 6 0z" fill="none" stroke={ribbon} strokeWidth="2" />}
           </g>
         )
       })}
