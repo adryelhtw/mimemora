@@ -1,7 +1,7 @@
 export type TreeModel = 'classica' | 'nevada' | 'elegante' | 'rosa' | 'meia-noite' | 'dourada' | 'violeta' | 'aurora' | 'solar'
 export type OrnamentType =
   | 'bola-rubi' | 'bola-ouro' | 'bola-gelo' | 'estrela' | 'sino'
-  | 'meia' | 'presente' | 'bengala' | 'boneco' | 'coracao'
+  | 'meia' | 'presente' | 'panetone' | 'bengala' | 'boneco' | 'coracao'
   | 'biscoito' | 'rena' | 'pinguim' | 'anjo' | 'floco' | 'pinha'
   | 'vela' | 'azevinho' | 'caneca' | 'lua'
 

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import type { OrnamentType } from '../../types'
 
+// 'presente' saiu da lista de escolha (já existe o Presente Misterioso), mas continua desenhado: enfeites antigos e o ícone da loja usam esse desenho.
 export const ORNAMENTS: { id: OrnamentType; name: string }[] = [
   { id: 'bola-rubi', name: 'Bola rubi' }, { id: 'bola-ouro', name: 'Bola dourada' }, { id: 'bola-gelo', name: 'Bola de gelo' },
   { id: 'estrela', name: 'Estrela' }, { id: 'sino', name: 'Sino' }, { id: 'meia', name: 'Meia' },
-  { id: 'presente', name: 'Presente' }, { id: 'bengala', name: 'Bengala' }, { id: 'boneco', name: 'Boneco de neve' }, { id: 'coracao', name: 'Coração' },
+  { id: 'panetone', name: 'Panetone' }, { id: 'bengala', name: 'Bengala' }, { id: 'boneco', name: 'Boneco de neve' }, { id: 'coracao', name: 'Coração' },
   { id: 'biscoito', name: 'Biscoito' }, { id: 'rena', name: 'Rena' }, { id: 'pinguim', name: 'Pinguim' },
   { id: 'anjo', name: 'Anjinho' }, { id: 'floco', name: 'Floco' }, { id: 'pinha', name: 'Pinha' },
   { id: 'vela', name: 'Vela' }, { id: 'azevinho', name: 'Azevinho' }, { id: 'caneca', name: 'Chocolate quente' }, { id: 'lua', name: 'Lua sonolenta' },
@@ -62,6 +63,21 @@ const ART: Record<OrnamentType, ReactNode> = {
       <rect x="18" y="17" width="4" height="26" fill={G} />
       <ellipse cx="14.5" cy="14" rx="5" ry="3.2" fill="none" stroke={G} strokeWidth="2" transform="rotate(-25 14.5 14)" />
       <ellipse cx="25.5" cy="14" rx="5" ry="3.2" fill="none" stroke={G} strokeWidth="2" transform="rotate(25 25.5 14)" />
+    </>
+  ),
+  panetone: (
+    <>
+      <path d="M7 30C6 8 34 8 33 30Z" fill="#d9a05b" />
+      <path d="M11 22C12 12 28 12 29 22C26 19 14 19 11 22Z" fill="#fff6e0" opacity=".9" />
+      <circle cx="15" cy="25" r="2" fill="#c9172f" /><circle cx="22" cy="23" r="1.8" fill="#2f8f5b" /><circle cx="27" cy="26" r="2" fill="#f4c542" />
+      <circle cx="19" cy="27.5" r="1.5" fill="#c9172f" /><circle cx="12" cy="28" r="1.4" fill="#2f8f5b" /><circle cx="25" cy="20.500" r="1.3" fill="#c9172f" />
+      <path d="M12 15q3-3 7-3" stroke="#fff" strokeWidth="1.600" fill="none" strokeLinecap="round" opacity=".45" />
+      <path d="M7 29 10 44H30L33 29Z" fill="#c9172f" />
+      <path d="M14 30 15 44M20 30V44M26 30 25 44" stroke={G} strokeWidth=".9" />
+      <rect x="6" y="27" width="28" height="3.500" rx="1.700" fill={G} />
+      <ellipse cx="15.500" cy="28.600" rx="4.200" ry="2.600" fill="#fff3c4" stroke="#c99414" strokeWidth=".7" transform="rotate(-18 15.500 28.600)" />
+      <ellipse cx="24.500" cy="28.600" rx="4.200" ry="2.600" fill="#fff3c4" stroke="#c99414" strokeWidth=".7" transform="rotate(18 24.500 28.600)" />
+      <circle cx="20" cy="29" r="2.200" fill="#e0a82e" stroke="#c99414" strokeWidth=".6" />
     </>
   ),
   bengala: (
