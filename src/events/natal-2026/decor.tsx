@@ -259,6 +259,9 @@ const FLOORS: Record<SceneKey, { base: string; top: string; edge: string; mark: 
   aurora: { base: '#0f2f5a', top: '#d6eef6', edge: '#7fc4da', mark: '#a9d3e4' },
   praia: { base: '#1b5f9a', top: '#f0dba5', edge: '#c99a55', mark: '#d9bd7a' },
   doces: { base: '#ffd9ea', top: '#fff0f6', edge: '#f08cb5', mark: '#ff9ec4' },
+  vila: { base: '#2a3570', top: '#b9b4a6', edge: '#8d8777', mark: '#8d8777' },
+  espaco: { base: '#3a3560', top: '#cfd0e6', edge: '#9a9bc4', mark: '#8f90b8' },
+  lanternas: { base: '#0a2236', top: '#a8723f', edge: '#6b4423', mark: '#6b4423' },
 }
 const WAVE = 'M0 15Q40 5 90 12T180 11T300 9'
 const MARKS: [number, number][] = [[40, 42], [92, 70], [150, 48], [212, 82], [262, 52], [24, 86], [132, 90], [280, 90]]
@@ -275,8 +278,8 @@ export function FloorBase({ scene, id }: { scene: SceneKey; id: string }) {
         <rect width={FLOOR_W} height={FLOOR_H} fill={f.base} />
         {scene === 'lareira' && <><circle cx="30" cy="-10" r="170" fill="#ff8a2a" opacity=".28" /><circle cx="30" cy="-10" r="100" fill="#ffb34a" opacity=".25" /></>}
         <path d={`${WAVE}V${FLOOR_H}H0Z`} fill={f.top} />
-        {scene === 'lareira' && <path d="M0 38H300M0 62H300M0 86H300M70 15V38M190 38V62M110 62V86M240 62V86M40 86V100M170 86V100" stroke={f.mark} strokeWidth="1" opacity=".5" fill="none" />}
-        {scene !== 'lareira' && MARKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={scene === 'doces' ? 2.4 : 1.2} fill={f.mark} opacity={scene === 'doces' ? 0.7 : 0.55} />)}
+        {(scene === 'lareira' || scene === 'lanternas' || scene === 'vila') && <path d="M0 38H300M0 62H300M0 86H300M70 15V38M190 38V62M110 62V86M240 62V86M40 86V100M170 86V100" stroke={f.mark} strokeWidth="1" opacity=".5" fill="none" />}
+        {scene !== 'lareira' && scene !== 'lanternas' && scene !== 'vila' && MARKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={scene === 'doces' ? 2.4 : 1.2} fill={f.mark} opacity={scene === 'doces' ? 0.7 : 0.55} />)}
         <path d={`${WAVE}V${FLOOR_H}H0Z`} fill={`url(#${id}fg)`} />
         <path d={WAVE} fill="none" stroke={f.edge} strokeWidth="1.600" />
       </g>

@@ -29,6 +29,8 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
   useEffect(() => { fetchCatalog().then(setCatalog).catch(() => undefined) }, [])
   // Itens especiais da loja só podem ser usados a partir do ano indicado (Natal 2027); o banco também confere.
   const priceOf = (kind: string, k: string) => { const it = catalog.find((c) => c.kind === kind && c.key === k); return it && it.tier !== 'inicial' && (it.min_event_year ?? 0) > eventYear ? (it.min_event_year ?? 0) : 0 }
+  // itens com cadeado (só a partir de anos futuros) vão para o fim de cada grupo; a ordem original é mantida dentro de cada parte
+  const lockedLast = <T,>(kind: string, items: T[], keyOf: (t: T) => string): T[] => [...items.filter((t) => !priceOf(kind, keyOf(t))), ...items.filter((t) => priceOf(kind, keyOf(t)))]
   const lockBadge = (kind: string, k: string) => (priceOf(kind, k) > 0 ? <span className="block text-[10px] text-gold">🔒 Natal {priceOf(kind, k)}</span> : null)
   useEffect(() => {
     setLook((l) => ({ model: priceOf('model', l.model) ? DEFAULT_LOOK.model : l.model, lights: priceOf('lights', l.lights) ? DEFAULT_LOOK.lights : l.lights, topper: priceOf('topper', l.topper) ? DEFAULT_LOOK.topper : l.topper, scene: priceOf('scene', l.scene) ? DEFAULT_LOOK.scene : l.scene }))
@@ -75,7 +77,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
         <div className="space-y-4">
           <Group title="Modelo" hint="Forma e cores da árvore">
             <div className="grid grid-cols-3 gap-2">
-              {(Object.keys(MODELS) as TreeModel[]).map((m) => (
+              {lockedLast('model', Object.keys(MODELS) as TreeModel[], (m) => m).map((m) => (
                 <button key={m} onClick={() => !priceOf('model', m) && set({ model: m })} aria-pressed={look.model === m} className={`${opt(look.model === m)} ${priceOf('model', m) ? 'opacity-60' : ''}`}>
                   <Tree model={m} animated={false} base={false} className="mx-auto h-24" />{MODELS[m].name}{lockBadge('model', m)}
                 </button>
@@ -84,7 +86,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
           </Group>
           <Group title="Luzes" hint="A cor do pisca-pisca">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {(Object.keys(LIGHTS) as LightsKey[]).map((k) => (
+              {lockedLast('lights', Object.keys(LIGHTS) as LightsKey[], (k) => k).map((k) => (
                 <button key={k} onClick={() => !priceOf('lights', k) && set({ lights: k })} aria-pressed={look.lights === k} className={`${opt(look.lights === k)} ${priceOf('lights', k) ? 'opacity-60' : ''}`}>
                   <svg viewBox="0 -12 72 22" className="mx-auto mb-1 h-6" aria-hidden="true">{LIGHTS[k].colors.slice(0, 3).map((c, i) => <g key={c}>{bulbHalo(LIGHTS[k].shape, 12 + i * 24, 0, c, c)}<Bulb shape={LIGHTS[k].shape} x={12 + i * 24} y={0} c={c} i={i} anim={false} delay="0s" /></g>)}</svg>{LIGHTS[k].name}{lockBadge('lights', k)}
                 </button>
@@ -93,7 +95,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
           </Group>
           <Group title="Enfeite do topo" hint="O que fica na ponta da árvore">
             <div className="grid grid-cols-3 gap-2">
-              {TOPPERS.map((t) => (
+              {lockedLast('topper', TOPPERS, (t) => t.key).map((t) => (
                 <button key={t.key} onClick={() => !priceOf('topper', t.key) && set({ topper: t.key as TopperKey })} aria-pressed={look.topper === t.key} className={`${opt(look.topper === t.key)} ${priceOf('topper', t.key) ? 'opacity-60' : ''}`}>
                   <svg viewBox="105 0 90 75" className="mx-auto h-14" aria-hidden="true"><TopperArt kind={t.key} glow="#ffcf6a" starFill="#f4b93a" /></svg>{t.name}{lockBadge('topper', t.key)}
                 </button>
@@ -102,7 +104,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
           </Group>
           <Group title="Cenário" hint="O fundo, o chão e os presentes ao redor da árvore">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(Object.keys(SCENES) as SceneKey[]).map((k) => (
+              {lockedLast('scene', Object.keys(SCENES) as SceneKey[], (k) => k).map((k) => (
                 <button key={k} onClick={() => !priceOf('scene', k) && set({ scene: k })} aria-pressed={look.scene === k} className={`${opt(look.scene === k)} ${priceOf('scene', k) ? 'opacity-60' : ''}`}>
                   <Tree model={look.model} lights={look.lights} topper={look.topper} scene={k} backdrop animated={false} className="mx-auto mb-1 h-28" />{SCENES[k].name}{lockBadge('scene', k)}
                 </button>

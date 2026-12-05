@@ -110,3 +110,7 @@ profiles · events · participations · contributions (único: participação+re
 - Luzes (LIGHTS em Tree.tsx ganhou `shape`): vagalumes (flutuam), velinhas (chama tremula), estrelinhas, corações. Topos: gorro, cometa, passarinho-correio (cardeal com envelope no bico). Itens fora da tabela `items` são gratuitos: NÃO precisa de migração. CSS novo: .flick, .drift, .tail.
 - RevealShare.tsx: botão "Compartilhar" (imagem 1080x1350) nas janelas de Enfeite, Envelope e Presente Misterioso. Só aparece para o dono (props `owner`/`ownerName`). Usa compartilhamento nativo com arquivo; sem suporte, baixa o PNG.
 - TreeImage.tsx: a imagem baixada ganhou cabeçalho com logo + "Natal ANO · @dono" (prop `year` opcional; padrão evYear()).
+
+## Cenários novos (gratuitos) + cadeados por último
+- Cenários: vila (Vila iluminada), espaco (Natal no espaço), lanternas (Noite das lanternas). Cada um tem 4 partes: SCENES + decor() + SceneGround em scenes.tsx, e FLOORS em decor.tsx (chão das decorações; senão o chão do editor cai sem tema). Sem migração: itens fora da tabela `items` são gratuitos.
+- CreateTree.tsx: em cada grupo (modelo, luzes, topo, cenário) os itens com cadeado ficam por último (lockedLast).

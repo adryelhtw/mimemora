@@ -8,7 +8,7 @@ export type OrnamentType =
 export type LightsKey = 'douradas' | 'brancas' | 'coloridas' | 'geladas' | 'vagalumes' | 'velinhas' | 'estrelinhas' | 'coracoes'
 export type TopperKey = 'estrela' | 'laco' | 'floco' | 'anjo' | 'lua' | 'coroa' | 'gorro' | 'cometa' | 'passaro'
 // Aparência definitiva da árvore (escolhida uma única vez na criação)
-export type SceneKey = 'neve' | 'lareira' | 'floresta' | 'aurora' | 'praia' | 'doces'
+export type SceneKey = 'neve' | 'lareira' | 'floresta' | 'aurora' | 'praia' | 'doces' | 'vila' | 'espaco' | 'lanternas'
 export type Look = { model: TreeModel; lights: LightsKey; topper: TopperKey; scene: SceneKey }
 
 export type Gift = { id: string; kind: 'brilho' | 'misterioso'; from: string; createdAt: string; expiresAt: string | null; openedAt: string | null; color?: EnvelopeColor | null; slot?: number | null }   // color = cor da caixa do Presente Misterioso (null = cor do cenário); slot = posição da caixa no pé da árvore (0 a 4, escolhida por quem enviou)

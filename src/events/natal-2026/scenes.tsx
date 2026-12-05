@@ -12,6 +12,9 @@ export const SCENES: Record<SceneKey, Scene> = {
   aurora: { name: 'Aurora boreal', bg: ['#0b1d44', '#050c1f'], gifts: ['#2fc2a5', '#ffffff', '#8b5fd6', '#ffd6f5', '#ffffff', '#2fc2a5'] },
   praia: { name: 'Natal na praia', bg: ['#6a4fb8', '#ff8a6b'], gifts: ['#ff7a59', '#fff3c4', '#1fa6b8', '#ffffff', '#ffd24a', '#ff7a59'] },
   doces: { name: 'Mundo de doces', bg: ['#ffc7de', '#ff9ec4'], gifts: ['#ff5d93', '#ffffff', '#5fd3b5', '#ff5d93', '#ffffff', '#8b5fd6'] },
+  vila: { name: 'Vila iluminada', bg: ['#2a2f6b', '#10122e'], gifts: ['#c9172f', '#f2c46d', '#2f6fb5', '#ffffff', '#f2c46d', '#1f8a5b'] },
+  espaco: { name: 'Natal no espaço', bg: ['#1a0f3d', '#04030f'], gifts: ['#7b6cff', '#5df2c0', '#ff7ad9', '#ffffff', '#ffd36b', '#7b6cff'] },
+  lanternas: { name: 'Noite das lanternas', bg: ['#0d2b3e', '#d98a3d'], gifts: ['#c9172f', '#ffd36b', '#1fa6b8', '#fff3c4', '#ffd36b', '#8b5fd6'] },
 }
 
 const dots = (n: number) => Array.from({ length: n }, (_, i) => ({ x: (i * 97 + 13) % 300, y: (i * 53 + 7) % 260, r: 0.8 + (i % 3) * 0.6 }))
@@ -70,6 +73,51 @@ function decor(scene: SceneKey, id: string): ReactNode {
         <path d="M0 340Q70 310 140 336T300 326V400H0Z" fill="#ffd9ea" />
       </>
     )
+    case 'vila': return (
+      <>
+        {stars(24, 0.5)}
+        <circle cx="62" cy="64" r="34" fill="#fff3c8" opacity=".14" /><circle cx="62" cy="64" r="20" fill="#fff3c8" opacity=".92" /><circle cx="68" cy="58" r="20" fill="#2a2f6b" opacity=".16" />
+        <path d="M0 304Q70 268 140 296T300 286V400H0Z" fill="#1a2150" />
+        {[[2, 292, 38, 34], [4, 336, 30, 26], [260, 286, 38, 36], [266, 334, 30, 28]].map(([x, y, w, h], i) => (
+          <g key={i}>
+            <rect x={x} y={y} width={w} height={h} fill="#3a2a52" />
+            <path d={`M${x - 4} ${y}L${x + w / 2} ${y - 17}L${x + w + 4} ${y}Z`} fill="#c9172f" /><path d={`M${x - 4} ${y}L${x + w / 2} ${y - 17}L${x + w + 4} ${y}Q${x + w / 2} ${y - 7} ${x - 4} ${y}Z`} fill="#fff" />
+            <rect x={x + w * 0.2} y={y + 9} width="7" height="8" rx="1" fill="#ffd36b" /><rect x={x + w * 0.6} y={y + 9} width="7" height="8" rx="1" fill="#ffd36b" />
+            <circle cx={x + w * 0.2 + 3.5} cy={y + 13} r="9" fill="#ffd36b" opacity=".15" />
+          </g>
+        ))}
+        <rect x="284" y="270" width="5" height="16" fill="#3a2a52" /><circle cx="287" cy="264" r="3" fill="#fff" opacity=".3" /><circle cx="290" cy="256" r="4" fill="#fff" opacity=".2" />
+        <path d="M0 346Q80 326 150 344T300 336V400H0Z" fill="#2a3570" />
+      </>
+    )
+    case 'espaco': return (
+      <>
+        {stars(46, 0.75)}
+        <ellipse cx="232" cy="88" rx="44" ry="9" transform="rotate(-18 232 88)" fill="none" stroke="#ffd9a8" strokeWidth="3" opacity=".55" />
+        <circle cx="232" cy="88" r="25" fill="#ff9a6b" /><path d="M208 80Q232 90 256 78M209 96Q232 104 255 94" stroke="#ffd0a8" strokeWidth="4" opacity=".55" fill="none" />
+        <circle cx="44" cy="168" r="13" fill="#5fb0ff" /><path d="M34 164Q44 170 54 162" stroke="#c9ecff" strokeWidth="3" opacity=".6" fill="none" /><circle cx="39" cy="163" r="4" fill="#fff" opacity=".35" />
+        <path d="M280 20L236 52" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".5" /><circle cx="236" cy="52" r="2.4" fill="#fff" />
+        <path d="M0 338Q60 316 130 334T300 322V400H0Z" fill="#3a3560" />
+        {[[40, 372, 18], [110, 384, 12], [252, 376, 16], [200, 390, 10]].map(([x, y, r], i) => <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.32} fill="#2a2548" />)}
+        <g transform="translate(30 296) rotate(-14)"><path d="M0-16Q7-6 6 10H-6Q-7-6 0-16Z" fill="#f5f5ff" /><circle cy="-2" r="3" fill="#5fb0ff" /><path d="M-6 6-12 14H-6zM6 6 12 14H6z" fill="#ff5d6c" /><path d="M-3 10H3L0 18Z" fill="#ffb347" /></g>
+      </>
+    )
+    case 'lanternas': return (
+      <>
+        {stars(14, 0.45)}
+        <path d="M0 300L50 248L96 294L168 232L240 292L300 256V400H0Z" fill="#103a52" opacity=".85" />
+        <path d="M0 330Q70 312 150 328T300 318V400H0Z" fill="#0a2236" />
+        {[[40, 62, 1], [252, 44, 1.1], [74, 150, 0.8], [236, 132, 0.9], [22, 232, 1], [280, 214, 0.85], [112, 36, 0.7], [196, 80, 0.7]].map(([x, y, k], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
+            <circle r="24" fill="#ffb347" opacity=".2" /><circle r="13" fill="#ffc861" opacity=".3" />
+            <path d="M-8-10Q-11 0-8 11H8Q11 0 8-10Z" fill="#ffd36b" stroke="#ff9a3d" strokeWidth="1" />
+            <rect x="-8" y="-12" width="16" height="3.200" rx="1" fill="#7a3b12" /><rect x="-7" y="10" width="14" height="3.200" rx="1" fill="#7a3b12" />
+            <path d="M0-9V10" stroke="#ff9a3d" strokeWidth=".8" opacity=".7" />
+          </g>
+        ))}
+        {[[60, 352], [236, 358], [150, 366]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="14" ry="2.600" fill="#ffc861" opacity=".4" />)}
+      </>
+    )
     default: return (
       <>
         {stars(26)}
@@ -106,6 +154,9 @@ export function SceneGround({ scene }: { scene: SceneKey }) {
     case 'lareira': return (<>{E('#f2e2c4', '#9b2335')}<ellipse cx="150" cy="372" rx="116" ry="9" fill="none" stroke="#f2c46d" strokeWidth="1.5" strokeDasharray="2 5" /></>)
     case 'praia': return (<>{E('#c99a55', '#f3d9a0')}<path d={starPath(40, 376, 6, 2.6)} fill="#ff7a59" /><path d={starPath(262, 378, 5, 2.2)} fill="#ff9e7a" /></>)
     case 'doces': return (<>{E('#f08cb5', '#ffe7f0')}{[40, 80, 120, 180, 220, 260].map((x, i) => <circle key={x} cx={x} cy={371 + (i % 2 ? 2 : -2)} r="2" fill="#ff5d93" />)}</>)
+    case 'vila': return (<>{E('#8d8777', '#cfc9b8')}{[48, 84, 124, 176, 216, 252].map((x, i) => <ellipse key={x} cx={x} cy={371 + (i % 2 ? 2 : -2)} rx="6" ry="2.200" fill="#a79f8c" />)}</>)
+    case 'espaco': return (<>{E('#6b6aa0', '#c9c9ec')}{[60, 110, 190, 240].map((x, i) => <ellipse key={x} cx={x} cy={371 + (i % 2 ? 2 : -1)} rx="7" ry="2" fill="#a2a2d4" />)}</>)
+    case 'lanternas': return (<>{E('#6b4423', '#b98550')}<path d="M40 371H260M60 367H240M60 375H240" stroke="#7a5230" strokeWidth=".8" opacity=".7" /></>)
     case 'aurora': return E('#7fc4da', '#e6fbff')
     case 'floresta': return E('#a9c6cc', '#eef7f6')
     default: return E('#b9cde2', '#f2f8ff')
