@@ -8,6 +8,8 @@ import { giftResult, openGift } from '../lib/mimos'
 import type { GiftResult } from '../lib/mimos'
 import { useMimos } from '../lib/mimosContext'
 import { Icon } from './Icons'
+import { RevealShare } from './RevealShare'
+import { boxColor } from '../events/natal-2026/envelopes'
 
 type Phase = 'loading' | 'closed' | 'shake' | 'open' | 'prize' | 'locked' | 'error'
 type Prize = { title: string; sub: string }
@@ -125,7 +127,7 @@ export function GiftModal({ list, index, onIndex, onClose, owner, ownerName, rev
   if (!cur || index === null) return null
 
   const from = cur.from ? `@${cur.from}` : 'alguém'
-  const color = BOX_COLORS[index % BOX_COLORS.length]
+  const color = boxColor(cur.color) ?? BOX_COLORS[index % BOX_COLORS.length]
   const onStart = (e: TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY } }
   const onEnd = (e: TouchEvent) => {
     const s = touch.current; touch.current = null
@@ -172,6 +174,7 @@ export function GiftModal({ list, index, onIndex, onClose, owner, ownerName, rev
               {prize.sub && <p className="mt-1 text-sm text-cream/75">{prize.sub}</p>}
             </article>
           )}
+          {phase === 'prize' && prize && owner && <RevealShare card={{ kind: 'presente', owner: ownerName, from: cur.from, title: prize.title, sub: prize.sub, color }} />}
         </div>
 
         <footer className="flex items-center justify-between gap-2 pt-1">

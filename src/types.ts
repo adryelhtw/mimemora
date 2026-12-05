@@ -5,8 +5,8 @@ export type OrnamentType =
   | 'biscoito' | 'rena' | 'pinguim' | 'anjo' | 'floco' | 'pinha'
   | 'vela' | 'azevinho' | 'caneca' | 'lua'
 
-export type LightsKey = 'douradas' | 'brancas' | 'coloridas' | 'geladas'
-export type TopperKey = 'estrela' | 'laco' | 'floco' | 'anjo' | 'lua' | 'coroa'
+export type LightsKey = 'douradas' | 'brancas' | 'coloridas' | 'geladas' | 'vagalumes' | 'velinhas' | 'estrelinhas' | 'coracoes'
+export type TopperKey = 'estrela' | 'laco' | 'floco' | 'anjo' | 'lua' | 'coroa' | 'gorro' | 'cometa' | 'passaro'
 // Aparência definitiva da árvore (escolhida uma única vez na criação)
 export type SceneKey = 'neve' | 'lareira' | 'floresta' | 'aurora' | 'praia' | 'doces'
 export type Look = { model: TreeModel; lights: LightsKey; topper: TopperKey; scene: SceneKey }

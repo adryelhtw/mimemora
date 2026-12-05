@@ -6,6 +6,7 @@ import { OrnamentIcon } from '../events/natal-2026/ornaments'
 import { errText } from '../lib/api'
 import type { LetterData } from '../lib/letters'
 import { Icon } from './Icons'
+import { RevealShare } from './RevealShare'
 
 type Phase = 'loading' | 'closed' | 'flap' | 'paper' | 'text' | 'error'
 type Props = {
@@ -14,12 +15,14 @@ type Props = {
   onIndex: (i: number) => void                      // anterior/próximo (a página pode virar a árvore para o lado certo)
   onClose: () => void
   load: (o: Ornament) => Promise<LetterData>        // dono: open_letter · visitante/memória: read_letter / open_letter
+  owner?: boolean                                   // quem lê é o dono da árvore: só ele pode compartilhar a carta
+  ownerName?: string
 }
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Janela sobreposta à árvore (mesma página, mesma rota). Primeira abertura = animação completa; depois, abertura simples.
-export function LetterModal({ list, index, onIndex, onClose, load }: Props) {
+export function LetterModal({ list, index, onIndex, onClose, load, owner = false, ownerName = '' }: Props) {
   const cur = index === null ? null : list[index] ?? null
   const [phase, setPhase] = useState<Phase>('loading')
   const [data, setData] = useState<LetterData | null>(null)
@@ -112,6 +115,7 @@ export function LetterModal({ list, index, onIndex, onClose, load }: Props) {
               <p className="mt-3 whitespace-pre-wrap break-words text-base leading-relaxed">{data.body}</p>
             </article>
           )}
+          {phase === 'text' && data && owner && <RevealShare card={{ kind: 'enfeite', owner: ownerName, from: cur.from, body: data.body, type: cur.type }} />}
         </div>
 
         <footer className="flex items-center justify-between gap-2 pt-1">

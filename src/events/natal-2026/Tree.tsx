@@ -20,14 +20,63 @@ export const MODELS: Record<TreeModel, Pal> = {
   solar: { name: 'Pôr do sol', g: ['#ffb36b', '#ef5a6f', '#7a2a78'], edge: 'scallop', trim: '#ffe9c4', lights: ['#fff1c1', '#ffd0a8', '#ffffff'], glow: '#ff9a6b' },
 }
 
-export const LIGHTS: Record<LightsKey, { name: string; colors: string[] }> = {
-  douradas: { name: 'Douradas', colors: ['#ffd36b', '#ffe9a8', '#ffb347'] },
-  brancas: { name: 'Brancas', colors: ['#ffffff', '#f0f6ff', '#fffbe6'] },
-  coloridas: { name: 'Coloridas', colors: ['#ff6b6b', '#ffd36b', '#6bd6ff', '#7dff9a'] },
-  geladas: { name: 'Geladas', colors: ['#cfeaff', '#9fd0ff', '#ffffff'] },
+// shape = formato da lâmpada. As quatro primeiras são bolinhas; as outras mudam o desenho (e o movimento) das luzes.
+export type BulbShape = 'bola' | 'vela' | 'estrela' | 'coracao' | 'vagalume'
+export const LIGHTS: Record<LightsKey, { name: string; colors: string[]; shape: BulbShape }> = {
+  douradas: { name: 'Douradas', colors: ['#ffd36b', '#ffe9a8', '#ffb347'], shape: 'bola' },
+  brancas: { name: 'Brancas', colors: ['#ffffff', '#f0f6ff', '#fffbe6'], shape: 'bola' },
+  coloridas: { name: 'Coloridas', colors: ['#ff6b6b', '#ffd36b', '#6bd6ff', '#7dff9a'], shape: 'bola' },
+  geladas: { name: 'Geladas', colors: ['#cfeaff', '#9fd0ff', '#ffffff'], shape: 'bola' },
+  vagalumes: { name: 'Vagalumes', colors: ['#d8ff6a', '#fff59d', '#b8ff9a'], shape: 'vagalume' },
+  velinhas: { name: 'Velinhas', colors: ['#ffb347', '#ffd36b', '#ff8a4a'], shape: 'vela' },
+  estrelinhas: { name: 'Estrelinhas', colors: ['#fff3b0', '#ffd6f5', '#bfe3ff', '#d9ffd0'], shape: 'estrela' },
+  coracoes: { name: 'Corações', colors: ['#ff5d7e', '#ff9fb8', '#ffd0dc', '#ff7aa0'], shape: 'coracao' },
 }
+
+// Uma lâmpada centrada em (x, y). `anim` liga o movimento (piscar, tremular, flutuar). Só o miolo: o halo vem antes, em Halo.
+const SPARK = 'M0-5.2 1.4-1.4 5.2 0 1.4 1.4 0 5.2-1.4 1.4-5.2 0-1.4-1.4Z'
+const HEART = 'M0 4.4C-6.4-.4-4-5.6 0-2.4 4-5.6 6.4-.4 0 4.4Z'
+export function Bulb({ shape, x, y, c, i, anim, delay }: { shape: BulbShape; x: number; y: number; c: string; i: number; anim: boolean; delay: string }) {
+  const st = { animationDelay: delay }
+  if (shape === 'vela') return (
+    <g>
+      <rect x={x - 1.7} y={y} width="3.4" height="5.4" rx=".9" fill="#fff4dc" stroke="#d9c8a0" strokeWidth=".4" />
+      <g className={anim ? 'flick' : undefined} style={st}>
+        <path d={`M${x} ${y - 0.6}C${x - 3.4} ${y - 3.2} ${x - 1.8} ${y - 6.4} ${x} ${y - 9}C${x + 1.8} ${y - 6.4} ${x + 3.4} ${y - 3.2} ${x} ${y - 0.6}Z`} fill={c} />
+        <path d={`M${x} ${y - 1}C${x - 1.5} ${y - 2.4} ${x - 0.8} ${y - 4.2} ${x} ${y - 5.4}C${x + 0.8} ${y - 4.2} ${x + 1.5} ${y - 2.4} ${x} ${y - 1}Z`} fill="#fffbe6" />
+      </g>
+    </g>
+  )
+  if (shape === 'estrela') return (
+    <g className={anim ? 'twinkle' : undefined} style={st}>
+      <path d={SPARK} transform={`translate(${x} ${y}) rotate(${i % 2 ? 0 : 45})`} fill={c} />
+      <circle cx={x} cy={y} r="1.1" fill="#fff" />
+    </g>
+  )
+  if (shape === 'coracao') return (
+    <g className={anim ? 'twinkle' : undefined} style={st}>
+      <path d={HEART} transform={`translate(${x} ${y - 0.4}) scale(${i % 2 ? 1 : 0.86})`} fill={c} stroke="#ffffff" strokeOpacity=".5" strokeWidth=".5" />
+      <ellipse cx={x - 1.8} cy={y - 2} rx="1.1" ry=".7" fill="#fff" opacity=".75" transform={`rotate(-30 ${x - 1.8} ${y - 2})`} />
+    </g>
+  )
+  if (shape === 'vagalume') return (
+    <g className={anim ? 'drift' : undefined} style={st}>
+      <ellipse cx={x - 2.7} cy={y - 1.8} rx="2.7" ry="1.2" fill="#fff" opacity=".6" transform={`rotate(-28 ${x - 2.7} ${y - 1.8})`} />
+      <ellipse cx={x + 2.7} cy={y - 1.8} rx="2.7" ry="1.2" fill="#fff" opacity=".6" transform={`rotate(28 ${x + 2.7} ${y - 1.8})`} />
+      <circle cx={x} cy={y} r="2.5" fill={c} /><circle cx={x} cy={y + 0.4} r="1.2" fill="#fff" opacity=".9" />
+    </g>
+  )
+  return <g className={anim ? 'twinkle' : undefined} style={st}><circle cx={x} cy={y} r="2.7" fill={c} /><circle cx={x - 0.7} cy={y - 0.8} r="1" fill="#fff" /></g>
+}
+// brilho suave atrás da lâmpada
+export const bulbHalo = (shape: BulbShape, x: number, y: number, c: string, k: string) =>
+  shape === 'vagalume' ? <g key={k}><circle cx={x} cy={y} r="11" fill={c} opacity=".1" /><circle cx={x} cy={y} r="6.5" fill={c} opacity=".24" /></g>
+  : shape === 'vela' ? <circle key={k} cx={x} cy={y - 4} r="7.5" fill={c} opacity=".28" />
+  : <circle key={k} cx={x} cy={y} r={shape === 'bola' ? 6 : 7} fill={c} opacity=".3" />
+
 export const TOPPERS: { key: TopperKey; name: string }[] = [{ key: 'estrela', name: 'Estrela' }, { key: 'laco', name: 'Laço' }, { key: 'floco', name: 'Floco' },
-  { key: 'anjo', name: 'Anjinho' }, { key: 'lua', name: 'Lua' }, { key: 'coroa', name: 'Coroa' }]
+  { key: 'anjo', name: 'Anjinho' }, { key: 'lua', name: 'Lua' }, { key: 'coroa', name: 'Coroa' },
+  { key: 'gorro', name: 'Gorro' }, { key: 'cometa', name: 'Cometa' }, { key: 'passaro', name: 'Passarinho-correio' }]
 
 export function TopperArt({ kind, glow, starFill, animated }: { kind: TopperKey; glow: string; starFill: string; animated?: boolean }) {
   if (kind === 'laco') return (
@@ -64,6 +113,47 @@ export function TopperArt({ kind, glow, starFill, animated }: { kind: TopperKey;
       <rect x="-18" y="8" width="36" height="6" rx="2" fill="#e0a82e" stroke="#c99414" />
       <circle cx="-20" cy="-10" r="2.6" fill="#c9172f" /><circle cy="-14" r="3" fill="#c9172f" /><circle cx="20" cy="-10" r="2.6" fill="#c9172f" />
       <circle cx="-8" cy="11" r="1.6" fill="#6fd6ff" /><circle cx="8" cy="11" r="1.6" fill="#7dff9a" />
+    </g>
+  )
+  if (kind === 'gorro') return (   // a árvore de gorro de Papai Noel: cobre a ponta, com a pontinha tombada e o pompom
+    <g transform="translate(150 40)">
+      <path d="M-15 10C-15-5-8-17 3-21C12-24 21-19 22-10C18-13 14-12 13-7C12-2 14 4 15 10Z" fill="#c9172f" stroke="#8f0f22" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M-9 4C-9-4-5-11 1-15" stroke="#ff6b7d" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity=".55" />
+      <circle cx="22" cy="-7" r="5.2" fill="#fff" stroke="#d9d2c4" strokeWidth=".8" />
+      <circle cx="20.6" cy="-8.4" r="1.6" fill="#fff" stroke="#ece4d2" strokeWidth=".6" />
+      <rect x="-19" y="7" width="38" height="9" rx="4.5" fill="#fff" stroke="#d9d2c4" strokeWidth=".8" />
+      <path d="M-13 11.5H13" stroke="#e7dfd0" strokeWidth="1.2" strokeLinecap="round" strokeDasharray="0 4" />
+    </g>
+  )
+  if (kind === 'cometa') return (   // um cometa que desce do céu e pousa na ponta, deixando o rastro para trás
+    <g>
+      <path d="M150 40C158 30 172 16 192 4C180 18 168 32 156 46Z" fill="#fff3b0" opacity=".16" />
+      <path d="M150 40C157 31 168 20 184 10C174 22 164 33 154 44Z" fill="#fff3b0" opacity=".3" />
+      <path d="M150 41C156 34 164 26 174 19C167 28 160 36 153 44Z" fill="#fff8d6" opacity=".6" />
+      {[[168, 34, 1.3], [178, 24, 1], [163, 22, 1.1], [186, 22, 0.9]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff8d6" className={animated ? 'twinkle' : undefined} style={{ animationDelay: `${-i * 0.6}s` }} />)}
+      <g className={animated ? 'pulse' : undefined}><circle cx="150" cy="42" r="12" fill={glow} opacity=".35" /></g>
+      <path d="M150 28 153 39 164 42 153 45 150 56 147 45 136 42 147 39Z" fill="#fff8d6" stroke="#d99a1e" strokeWidth="1" strokeLinejoin="round" />
+      <circle cx="150" cy="42" r="6.2" fill={starFill} stroke="#d99a1e" strokeWidth="1" />
+      <circle cx="148.4" cy="40.2" r="1.8" fill="#fff" opacity=".85" />
+    </g>
+  )
+  if (kind === 'passaro') return (   // cardeal pousado na ponta, levando um envelope no bico (o carteiro do Natal)
+    <g transform="translate(150 40)">
+      <g className={animated ? 'tail' : undefined}><path d="M10 1 27-4 26 3 11 8Z" fill="#a3142f" stroke="#7a0f22" strokeWidth=".8" strokeLinejoin="round" /></g>
+      <path d="M-3 10-3 14M4 10 4 14" stroke="#7a4a2a" strokeWidth="1.6" strokeLinecap="round" />
+      <ellipse cx="2" cy="0" rx="13" ry="10" fill="#d71f3a" stroke="#a3142f" strokeWidth=".8" />
+      <ellipse cx="-1" cy="4.5" rx="8" ry="5" fill="#ef6379" opacity=".75" />
+      <path d="M-3-3Q9-7 14 3Q6 9-4 4Z" fill="#a3142f" />
+      <path d="M-9-15 -5-22 -3-14Z" fill="#d71f3a" stroke="#a3142f" strokeWidth=".6" strokeLinejoin="round" />
+      <circle cx="-9" cy="-8" r="7.4" fill="#d71f3a" stroke="#a3142f" strokeWidth=".8" />
+      <ellipse cx="-13.6" cy="-7" rx="3.2" ry="3" fill="#3a0d14" opacity=".85" />
+      <circle cx="-10.4" cy="-9.4" r="1.5" fill="#fff" /><circle cx="-10.7" cy="-9.4" r=".8" fill="#1b0a0d" />
+      <path d="M-15-8.6-20.5-6.2-15-4.4Z" fill="#f5a623" stroke="#c77f10" strokeWidth=".5" strokeLinejoin="round" />
+      <g transform="rotate(-10 -24 -4)">
+        <rect x="-31" y="-9" width="13" height="9" rx="1.2" fill="#fffaf0" stroke="#d9c8a0" strokeWidth=".7" />
+        <path d="M-31-9-24.500-3.500-18-9" fill="none" stroke="#d9c8a0" strokeWidth=".7" strokeLinejoin="round" />
+        <path d="M-24.500-4.400c-2.200-1.800-3.600-.2-2 .9l2 1.400 2-1.400c1.600-1.100.2-2.700-2-.9Z" fill="#e0475f" />
+      </g>
     </g>
   )
   return (
@@ -140,7 +230,7 @@ type Props = { model: TreeModel; ornaments?: Ornament[]; onPick?: (o: Ornament) 
 export function Tree({ model, ornaments = [], onPick, animated = true, base = true, sealed = true, lights, topper = 'estrela', side = 'frente', scene = 'neve', backdrop = false, tags = true, slots, gifts, onGift, envelopes, onEnvelope, envHint = false, envSlots, boxSlots, attached = false, hint = false, giftHint = false, glowStar, openedIds, ...svg }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, ''), p = MODELS[model], u = (s: string) => `url(#${id}${s})`
   const tw = animated ? 'twinkle' : undefined
-  const lc = lights ? LIGHTS[lights].colors : p.lights
+  const lc = lights ? LIGHTS[lights].colors : p.lights, shape: BulbShape = lights ? LIGHTS[lights].shape : 'bola'
   const now = nowMs()
   const glows = (gifts ?? []).filter((g) => g.kind === 'brilho' && (!g.expiresAt || new Date(g.expiresAt).getTime() > now))   // Brilho Mágico ativo
   const boxes = (gifts ?? []).filter((g) => g.kind === 'misterioso').slice(0, 5)                                                // Presentes Misteriosos
@@ -189,10 +279,8 @@ export function Tree({ model, ornaments = [], onPick, animated = true, base = tr
           <path d={`M${150 - s.hw} ${s.y0}Q150 ${s.y0 + 26} ${150 + s.hw} ${s.y0}`} stroke="#1c1c1c" strokeOpacity=".55" />
         </g>
       ))}
-      <g>{bulbs.map((b) => <circle key={b.k} cx={b.x} cy={b.y} r="6" fill={b.c} opacity=".3" />)}</g>
-      {bulbs.map((b) => (
-        <g key={b.k} className={tw} style={b.d}><circle cx={b.x} cy={b.y} r="2.7" fill={b.c} /><circle cx={b.x - 0.7} cy={b.y - 0.8} r="1" fill="#fff" /></g>
-      ))}
+      <g>{bulbs.map((b) => bulbHalo(shape, b.x, b.y, b.c, b.k))}</g>
+      {bulbs.map((b, i) => <Bulb key={b.k} shape={shape} x={b.x} y={b.y} c={b.c} i={i} anim={animated} delay={b.d.animationDelay} />)}
       <circle cx="150" cy="44" r="28" fill={u('o')} className={animated ? 'pulse' : undefined} />
       <TopperArt kind={topper} glow={p.glow} starFill={u('s')} animated={animated} />
       {animated && SPARKLES.map(([x, y, k], i) => (

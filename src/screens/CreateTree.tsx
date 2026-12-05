@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { LIGHTS, MODELS, TOPPERS, TopperArt, Tree } from '../events/natal-2026/Tree'
+import { Bulb, LIGHTS, MODELS, TOPPERS, TopperArt, Tree, bulbHalo } from '../events/natal-2026/Tree'
 import { SCENES } from '../events/natal-2026/scenes'
 import type { LightsKey, Look, Profile, SceneKey, TopperKey, TreeModel } from '../types'
 import { DEFAULT_LOOK, loadDraft, saveDraft } from '../lib/treeStore'
@@ -86,7 +86,7 @@ export function CreateTree({ eventYear, me, confirmed, justCreated, onConfirm, o
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(Object.keys(LIGHTS) as LightsKey[]).map((k) => (
                 <button key={k} onClick={() => !priceOf('lights', k) && set({ lights: k })} aria-pressed={look.lights === k} className={`${opt(look.lights === k)} ${priceOf('lights', k) ? 'opacity-60' : ''}`}>
-                  <span className="mb-1 flex justify-center gap-1">{LIGHTS[k].colors.map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}</span>{LIGHTS[k].name}{lockBadge('lights', k)}
+                  <svg viewBox="0 -12 72 22" className="mx-auto mb-1 h-6" aria-hidden="true">{LIGHTS[k].colors.slice(0, 3).map((c, i) => <g key={c}>{bulbHalo(LIGHTS[k].shape, 12 + i * 24, 0, c, c)}<Bulb shape={LIGHTS[k].shape} x={12 + i * 24} y={0} c={c} i={i} anim={false} delay="0s" /></g>)}</svg>{LIGHTS[k].name}{lockBadge('lights', k)}
                 </button>
               ))}
             </div>

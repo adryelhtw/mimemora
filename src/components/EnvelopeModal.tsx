@@ -7,6 +7,7 @@ import { errText } from '../lib/api'
 import { envelopeImageUrl, openEnvelope, readEnvelope } from '../lib/envelopes'
 import type { EnvelopeContent } from '../lib/envelopes'
 import { Icon } from './Icons'
+import { RevealShare } from './RevealShare'
 
 type Phase = 'loading' | 'closed' | 'seal' | 'flap' | 'rise' | 'show' | 'error'
 type Props = {
@@ -142,6 +143,7 @@ export function EnvelopeModal({ list, currentId, onCurrent, onClose, owner, owne
               <p className="mt-2 text-[11px] text-[#3a2a14]/60">{owner ? 'Este envelope já está aberto na sua árvore.' : `Aberto por @${ownerName}.`}</p>
             </article>
           )}
+          {phase === 'show' && data && owner && url && !imgFail && <RevealShare card={{ kind: 'envelope', owner: ownerName, from: cur.from, note: data.note, imageUrl: url, color: cur.color }} />}
         </div>
 
         <footer className="flex items-center justify-between gap-2 pt-1">

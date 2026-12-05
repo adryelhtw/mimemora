@@ -64,7 +64,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
       </div>
       <Scenery scene={m.scene} decor={m.decor ?? []} show={(m.decor ?? []).length > 0} maxW={320}><TreeFlip side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} backdrop ornaments={m.ornaments} gifts={gifts} onGift={pickGift} giftHint envelopes={envelopes} onEnvelope={pickEnvelope} envHint glowStar={gifts.some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} animated={false} onPick={pick} hint attached={(m.decor ?? []).length > 0} className="w-full" /></Scenery>
       <SideSwitch side={side} onSide={setSide} counts={counts} env={countBySide(envelopes)} />
-      <TreeDownloadButton username={username} side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} ornaments={m.ornaments} gifts={gifts} envelopes={envelopes} decor={m.decor} />
+      <TreeDownloadButton username={username} year={m.year} side={side} model={m.model} lights={m.lights} topper={m.topper} scene={m.scene} ornaments={m.ornaments} gifts={gifts} envelopes={envelopes} decor={m.decor} />
 
       <div className="rounded-xl bg-black/20 p-3 text-left text-sm">
         <div className="flex items-center justify-between gap-3">
@@ -82,7 +82,7 @@ function MemoryCard({ m, username }: { m: Memory; username: string }) {
       </div>
       <EnvelopeModal list={envList} currentId={envId} onCurrent={goEnvelope} onClose={() => setEnvId(null)} owner ownerName={username} canOpen onOpened={(id, iso) => setEnvOpenedAt((x) => ({ ...x, [id]: iso }))} />
       <GlowModal open={glowOpen} onClose={() => setGlowOpen(false)} participationId={m.participationId} ownerName={username} owner />
-      <LetterModal list={list} index={idx} onIndex={goTo} onClose={() => setIdx(null)} load={load} />
+      <LetterModal list={list} index={idx} onIndex={goTo} onClose={() => setIdx(null)} load={load} owner ownerName={username} />
       <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={username} revealed onOpened={() => loadGifts()} />
     </article>
   )

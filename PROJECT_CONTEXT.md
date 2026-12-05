@@ -105,3 +105,8 @@ profiles · events · participations · contributions (único: participação+re
 - Botão "Baixar imagem da árvore" (TreeImage.tsx) em Home, PublicTree e Memórias: PNG da face visível com tudo (enfeites, presentes, envelopes, brilho, decorações).
 - @mimemora: coração automático (mimemora_heart): nº 7 frente, depois nº 7 verso, depois nº 8 frente... Trigger em participations + mimemora_heart_backfill() para as existentes. Exige a conta com username exatamente 'mimemora'.
 - Loja: pop-up discreto (XFollowGift.tsx) para seguir @mimemoraapp no X, com adiamento de 7/21/60 dias e linha fixa para voltar. Resgate = toque (não há como confirmar o seguir sem API paga do X). RPC claim_x_follow() entrega decor:almofada (exclusiva, permanente, não "gasta" em settle_decor).
+
+## Luzes e topos novos + compartilhar aberturas + cabeçalho da imagem
+- Luzes (LIGHTS em Tree.tsx ganhou `shape`): vagalumes (flutuam), velinhas (chama tremula), estrelinhas, corações. Topos: gorro, cometa, passarinho-correio (cardeal com envelope no bico). Itens fora da tabela `items` são gratuitos: NÃO precisa de migração. CSS novo: .flick, .drift, .tail.
+- RevealShare.tsx: botão "Compartilhar" (imagem 1080x1350) nas janelas de Enfeite, Envelope e Presente Misterioso. Só aparece para o dono (props `owner`/`ownerName`). Usa compartilhamento nativo com arquivo; sem suporte, baixa o PNG.
+- TreeImage.tsx: a imagem baixada ganhou cabeçalho com logo + "Natal ANO · @dono" (prop `year` opcional; padrão evYear()).

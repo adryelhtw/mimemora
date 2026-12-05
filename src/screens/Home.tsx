@@ -134,7 +134,7 @@ export function Home({ me, tree, event, onShare, onRevealed, onNotify }: Props) 
       <EnvelopeInfoSheet env={envInfo} onClose={() => setEnvInfo(null)} owner ownerName={me.username} canOpen={opened} />
       <EnvelopeModal list={envList} currentId={envId} onCurrent={goEnvelope} onClose={() => setEnvId(null)} owner ownerName={me.username} canOpen={opened} onOpened={(id, iso) => setEnvOpenedAt((m) => ({ ...m, [id]: iso }))} />
       <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
-      <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={loadLetter} />
+      <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={loadLetter} owner ownerName={me.username} />
       <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner ownerName={me.username} revealed={opened} onOpened={(id) => setBoxOpenedAt((m) => ({ ...m, [id]: new Date().toISOString() }))} />
     </>
   )

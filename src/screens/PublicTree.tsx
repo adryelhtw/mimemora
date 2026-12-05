@@ -145,7 +145,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
         <>
           <div className="relative"><div className="glow" /><Scenery scene={t.scene} decor={t.decor ?? []} show={(t.decor ?? []).length > 0} maxW={380}><TreeFlip side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} backdrop ornaments={t.ornaments} gifts={t.gifts} onGift={pickGift} giftHint={isMe && opened} envelopes={envs} onEnvelope={pickEnvelope} envHint={isMe && opened} glowStar={ended && t.id && (t.gifts ?? []).some((g) => g.kind === 'brilho') ? () => setGlowOpen(true) : undefined} onPick={reader ? pickLetter : undefined} hint={reader} attached={(t.decor ?? []).length > 0} className="relative w-full" /></Scenery></div>
           <SideSwitch side={side} onSide={setSide} counts={counts} env={countBySide(envs)} />
-          <TreeDownloadButton username={owner.username} side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} ornaments={t.ornaments} gifts={t.gifts} envelopes={envs} decor={t.decor} />
+          <TreeDownloadButton username={owner.username} year={event.year} side={side} model={t.model} lights={t.lights} topper={t.topper} scene={t.scene} ornaments={t.ornaments} gifts={t.gifts} envelopes={envs} decor={t.decor} />
           {reader && <p className="text-sm text-gold">Toque nos enfeites para ler as mensagens ✉️</p>}
           {!me && canRead && <p className="text-sm text-cream/80"><Link to={`/entrar?next=${encodeURIComponent(pathname)}`} className="font-bold text-gold underline">Entre na sua conta</Link> para ler as mensagens dos enfeites.</p>}
           {ended
@@ -162,7 +162,7 @@ function PublicTreeInner({ me, eventId, event, onPlace, onNotify }: Props) {
           <GiftInfoSheet gift={giftInfo} onClose={() => setGiftInfo(null)} />
           <GiftModal list={boxes} index={boxIdx} onIndex={setBoxIdx} onClose={() => setBoxIdx(null)} owner={isMe} ownerName={t.owner.username} revealed={opened} onOpened={() => { load() }} />
           {!opened && me && <DecorateSheet target={open ? t : null} me={me} onClose={() => setOpen(false)} onPlace={place} />}
-          {reader && <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={readOne} />}
+          {reader && <LetterModal list={list} index={letterIdx} onIndex={goLetter} onClose={() => setLetterIdx(null)} load={readOne} owner={isMe} ownerName={t.owner.username} />}
         </>
       ) : (
         <p className="card p-6 text-cream/80">{ended ? `A árvore de ${event.name} de @${owner.username} não está disponível: ainda não foi criada ou a memória é privada.` : `@${owner.username} ainda não criou a árvore de Natal.`}</p>

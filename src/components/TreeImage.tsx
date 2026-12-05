@@ -3,6 +3,8 @@ import type { Decor, Envelope, Gift, LightsKey, Ornament, SceneKey, Side, Topper
 import { Tree } from '../events/natal-2026/Tree'
 import { SceneFloor } from '../events/natal-2026/decor'
 import { Icon } from './Icons'
+import { LogoGlyphs } from './Logo'
+import { evYear } from '../lib/currentEvent'
 import { embeddedFonts, saveBlob, svgToPng } from '../lib/svgImage'
 
 // A cena inteira, do jeito que aparece no site agora: árvore (enfeites, presentes, brilho, envelopes) + chão com as decorações.
@@ -26,29 +28,37 @@ export function SceneArt({ decor = [], scene = 'neve', x = 0, y = 0, width, ...t
   )
 }
 
-// PNG da árvore completa (sem textos nem marca): um "print" da cena. Fundo azul-tinta do site nos cantos. 3x para ficar nítida.
-export async function treeImageBlob(p: SceneProps): Promise<Blob> {
+// Faixa de cabeçalho da imagem baixada: logo da mimemora e "Natal 2026 · @dono", acima da cena.
+const HEAD = 66
+const PAPER = '#ece4d2', CHAMP = '#cdb98f'
+
+// PNG da árvore completa: cabeçalho (logo + Natal ANO · @dono) e, abaixo, um "print" da cena. Fundo azul-tinta do site. 3x para ficar nítida.
+export async function treeImageBlob(p: SceneProps & { username: string; year?: number }): Promise<Blob> {
   const { renderToStaticMarkup } = await import('react-dom/server')
   const fonts = await embeddedFonts()
-  const H = sceneHeight(p.decor), S = 3
+  const H = sceneHeight(p.decor), S = 3, T = H + HEAD, k = 0.5, logoW = 226 * k
+  const { username, year, ...scene } = p
   const svg = renderToStaticMarkup(
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 300 ${H}`} width={300 * S} height={H * S}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 300 ${T}`} width={300 * S} height={T * S}>
       {fonts ? <style dangerouslySetInnerHTML={{ __html: fonts }} /> : null}
-      <rect width="300" height={H} fill="#0b1930" />
-      <SceneArt {...p} width={300} />
+      <rect width="300" height={T} fill="#0b1930" />
+      <g transform={`translate(${150 - logoW / 2 + 2 * k} ${9 + 9 * k}) scale(${k})`}><LogoGlyphs color={PAPER} /></g>
+      <text x="150" y="58" textAnchor="middle" fill={CHAMP} fontFamily="'Caveat', cursive" fontWeight="500" fontSize="17">Natal {year ?? evYear()} · @{username}</text>
+      <path d="M96 63H204" stroke={CHAMP} strokeOpacity=".3" strokeWidth=".6" />
+      <SceneArt {...scene} y={HEAD} width={300} />
     </svg>,
   )
-  return svgToPng(svg, 300 * S, H * S)
+  return svgToPng(svg, 300 * S, T * S)
 }
 
 // Botão direto: baixa a face da árvore que está na tela (frente ou verso), com tudo o que há nela agora.
-export function TreeDownloadButton({ username, side, ...scene }: SceneProps & { username: string; side: Side }) {
+export function TreeDownloadButton({ username, side, year, ...scene }: SceneProps & { username: string; side: Side; year?: number }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const go = async () => {
     if (busy) return
     setBusy(true); setErr('')
-    try { saveBlob(await treeImageBlob({ ...scene, side, tags: true }), `mimemora-arvore-${username || 'natal'}-${side}.png`) }
+    try { saveBlob(await treeImageBlob({ ...scene, side, tags: true, username, year }), `mimemora-arvore-${username || 'natal'}-${side}.png`) }
     catch { setErr('Não consegui gerar a imagem agora. Tente de novo.') }
     finally { setBusy(false) }
   }
