@@ -114,3 +114,6 @@ profiles · events · participations · contributions (único: participação+re
 ## Cenários novos (gratuitos) + cadeados por último
 - Cenários: vila (Vila iluminada), espaco (Natal no espaço), lanternas (Noite das lanternas). Cada um tem 4 partes: SCENES + decor() + SceneGround em scenes.tsx, e FLOORS em decor.tsx (chão das decorações; senão o chão do editor cai sem tema). Sem migração: itens fora da tabela `items` são gratuitos.
 - CreateTree.tsx: em cada grupo (modelo, luzes, topo, cenário) os itens com cadeado ficam por último (lockedLast).
+
+## Anúncios
+- Só Google AdSense (script no index.html + public/ads.txt). Adsterra removida (AdSlot.tsx apagado).
